@@ -271,7 +271,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
               if (!secState.isPinSet)
                 SettingsDrillRow(
                   icon: Icons.pin_rounded,
-                  iconColor: const Color(0xFF2563EB),
+                  iconColor: AppColors.primary(context),
                   title: tr('sec_set_pin'),
                   subtitle: tr('sec_create_pin_sub'),
                   onTap: _openSetPinModal,
@@ -279,7 +279,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
               else ...[
                 SettingsDrillRow(
                   icon: Icons.edit_rounded,
-                  iconColor: const Color(0xFF2563EB),
+                  iconColor: AppColors.primary(context),
                   title: tr('sec_change_pin'),
                   onTap: _onChangePin,
                 ),
@@ -300,7 +300,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
               children: [
                 SettingsToggleRow(
                   icon: Icons.fingerprint_rounded,
-                  iconColor: const Color(0xFF059669),
+                  iconColor: const Color(0xFF10B981),
                   title: tr('sec_biometrics'),
                   subtitle: secState.isBiometricSupported
                       ? 'Use Fingerprint or Face ID'
@@ -332,7 +332,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                   ),
                 SettingsDrillRow(
                   icon: Icons.timer_outlined,
-                  iconColor: const Color(0xFF4F46E5),
+                  iconColor: AppColors.primary(context),
                   title: tr('sec_auto_lock'),
                   valueText: secState.autoLockDuration,
                   onTap: () => _showAutoLockPicker(secState.autoLockDuration),

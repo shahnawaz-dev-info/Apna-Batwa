@@ -46,6 +46,8 @@ class BackupService {
       final tuitionStudents = await db.getAllTuitionStudents();
       final borrowedItems = await db.getAllBorrowedItems();
       final studyHabits = await db.getAllStudyHabits();
+      final runSessions = await db.getAllRunSessions();
+      final gymWorkouts = await db.getAllGymWorkouts();
 
       final totalRecords = categories.length +
           income.length +
@@ -70,7 +72,9 @@ class BackupService {
           studentFees.length +
           tuitionStudents.length +
           borrowedItems.length +
-          studyHabits.length;
+          studyHabits.length +
+          runSessions.length +
+          gymWorkouts.length;
 
       final backupData = {
         'app': 'Apna Batwa',
@@ -103,6 +107,8 @@ class BackupService {
           'tuitionStudents': tuitionStudents.map((t) => t.toJson()).toList(),
           'borrowedItems': borrowedItems.map((b) => b.toJson()).toList(),
           'studyHabits': studyHabits.map((h) => h.toJson()).toList(),
+          'runSessions': runSessions.map((r) => r.toJson()).toList(),
+          'gymWorkouts': gymWorkouts.map((g) => g.toJson()).toList(),
         }
       };
 
@@ -162,7 +168,7 @@ class BackupService {
       }
 
       final Map<String, dynamic> rootMap = jsonDecode(content);
-      if (rootMap['app'] != 'Apna Batwa') {
+      if (rootMap['app'] != 'Apna Batwa' && rootMap['app'] != 'Apna Sathi') {
         return BackupResult(
           success: false,
           message:
@@ -294,6 +300,16 @@ class BackupService {
               StudyHabitTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
+      final runSessionsList = (dataMap['runSessions'] as List? ?? [])
+          .map((item) =>
+              RunSessionTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final gymWorkoutsList = (dataMap['gymWorkouts'] as List? ?? [])
+          .map((item) =>
+              GymWorkoutTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
       final totalRecords = categoriesList.length +
           incomeList.length +
           expenseList.length +
@@ -317,7 +333,9 @@ class BackupService {
           studentFeesList.length +
           tuitionStudentsList.length +
           borrowedItemsList.length +
-          studyHabitsList.length;
+          studyHabitsList.length +
+          runSessionsList.length +
+          gymWorkoutsList.length;
 
       await db.restoreAllData(
         categoriesList: categoriesList,
@@ -344,6 +362,8 @@ class BackupService {
         tuitionStudentsList: tuitionStudentsList,
         borrowedItemsList: borrowedItemsList,
         studyHabitsList: studyHabitsList,
+        runSessionsList: runSessionsList,
+        gymWorkoutsList: gymWorkoutsList,
       );
 
       return BackupResult(

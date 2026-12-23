@@ -30,6 +30,8 @@ part 'app_database.g.dart';
   TuitionStudents,
   BorrowedItems,
   StudyHabits,
+  RunSessions,
+  GymWorkouts,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
@@ -37,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -175,6 +177,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(tuitionStudents);
             await m.createTable(borrowedItems);
             await m.createTable(studyHabits);
+          }
+          if (from < 8) {
+            await m.createTable(runSessions);
+            await m.createTable(gymWorkouts);
           }
         },
       );
@@ -610,6 +616,42 @@ class AppDatabase extends _$AppDatabase {
   Future<int> deleteStudyHabit(String id) =>
       (delete(studyHabits)..where((t) => t.id.equals(id))).go();
 
+  // RunSessions (Running & Walk Distance Tracker) Operations
+  Stream<List<RunSessionTableData>> watchAllRunSessions() =>
+      (select(runSessions)
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+              (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            ]))
+          .watch();
+  Future<List<RunSessionTableData>> getAllRunSessions() =>
+      (select(runSessions)
+            ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertRunSession(RunSessionsCompanion entry) =>
+      into(runSessions).insert(entry);
+  Future<int> deleteRunSession(String id) =>
+      (delete(runSessions)..where((t) => t.id.equals(id))).go();
+
+  // GymWorkouts Operations
+  Stream<List<GymWorkoutTableData>> watchAllGymWorkouts() =>
+      (select(gymWorkouts)
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+              (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            ]))
+          .watch();
+  Future<List<GymWorkoutTableData>> getAllGymWorkouts() =>
+      (select(gymWorkouts)
+            ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertGymWorkout(GymWorkoutsCompanion entry) =>
+      into(gymWorkouts).insert(entry);
+  Future<bool> updateGymWorkout(GymWorkoutsCompanion entry) =>
+      update(gymWorkouts).replace(entry);
+  Future<int> deleteGymWorkout(String id) =>
+      (delete(gymWorkouts)..where((t) => t.id.equals(id))).go();
+
   // Backup & Restore Helper Operations
   Future<List<BorrowedRecordTableData>> getAllBorrowedRecords() => select(borrowedRecords).get();
   Future<List<LentRecordTableData>> getAllLentRecords() => select(lentRecords).get();
@@ -640,6 +682,8 @@ class AppDatabase extends _$AppDatabase {
     List<TuitionStudentTableData> tuitionStudentsList = const [],
     List<BorrowedItemTableData> borrowedItemsList = const [],
     List<StudyHabitTableData> studyHabitsList = const [],
+    List<RunSessionTableData> runSessionsList = const [],
+    List<GymWorkoutTableData> gymWorkoutsList = const [],
   }) async {
     await transaction(() async {
       // 1. Clear existing data in reverse dependency order
@@ -667,6 +711,8 @@ class AppDatabase extends _$AppDatabase {
       await delete(tuitionStudents).go();
       await delete(borrowedItems).go();
       await delete(studyHabits).go();
+      await delete(runSessions).go();
+      await delete(gymWorkouts).go();
 
       // 2. Re-insert all restored records
       for (final item in categoriesList) {
@@ -740,6 +786,12 @@ class AppDatabase extends _$AppDatabase {
       }
       for (final item in studyHabitsList) {
         await into(studyHabits).insert(item);
+      }
+      for (final item in runSessionsList) {
+        await into(runSessions).insert(item);
+      }
+      for (final item in gymWorkoutsList) {
+        await into(gymWorkouts).insert(item);
       }
     });
   }

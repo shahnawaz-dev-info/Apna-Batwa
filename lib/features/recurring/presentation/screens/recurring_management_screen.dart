@@ -73,8 +73,8 @@ class RecurringManagementScreen extends ConsumerWidget {
         error: (err, _) => Center(child: Text('Error loading recurring: $err')),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primaryBlue,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.solidPrimary(context),
+        foregroundColor: AppColors.onSolidPrimary(context),
         onPressed: () => AddEditRecurringModal.show(context),
         icon: const Icon(Icons.add),
         label: Text(tr('recurring_add_rule_btn'), style: const TextStyle(fontWeight: FontWeight.bold)),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_language.dart';
+import 'extra_language_translations.dart';
 
 class AppTranslations {
   static const Map<String, Map<AppLanguage, String>> _translations = {
@@ -9,8 +10,16 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Apna Batwa',
     },
     'app_tagline': {
-      AppLanguage.english: 'Student Personal Finance',
-      AppLanguage.romanUrdu: 'Student Personal Finance',
+      AppLanguage.english: 'Personal Finance, Budgets & Khata',
+      AppLanguage.romanUrdu: 'Aamdani, Kharchay aur Khata Wallet',
+    },
+    'more_lang_arabic': {
+      AppLanguage.english: 'Arabic (العربية)',
+      AppLanguage.romanUrdu: 'Arabic (العربية)',
+    },
+    'more_lang_punjabi': {
+      AppLanguage.english: 'Punjabi (پنجابی)',
+      AppLanguage.romanUrdu: 'Punjabi (پنجابی)',
     },
     'common_cancel': {
       AppLanguage.english: 'Cancel',
@@ -1087,7 +1096,7 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Home par aakhri transaction dikhayein',
     },
     'settings_dash_tips_sub': {
-      AppLanguage.english: 'Show rotating student finance tips',
+      AppLanguage.english: 'Show rotating finance & saving tips',
       AppLanguage.romanUrdu: 'Rozana ke smart financial mashware dikhayein',
     },
     'settings_dash_reset': {
@@ -1217,8 +1226,8 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Doston aur family ke sath Apna Batwa share karein',
     },
     'more_share_message': {
-      AppLanguage.english: 'Check out Apna Batwa — a free offline personal finance app for students to track income, expenses, and Khata!',
-      AppLanguage.romanUrdu: 'Apna Batwa try karein — students ke liye aamdani, kharcha aur Khata track karne wali free offline app!',
+      AppLanguage.english: 'Check out Apna Batwa — a free offline personal finance app to track income, expenses, budgets, and Khata!',
+      AppLanguage.romanUrdu: 'Apna Batwa try karein — aamdani, kharcha, budget aur Khata track karne wali free offline app!',
     },
     'more_contact_title': {
       AppLanguage.english: 'Contact / Feedback',
@@ -1745,8 +1754,8 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Developed by SN Technologies',
     },
     'about_desc_1': {
-      AppLanguage.english: 'Apna Batwa is a 100% offline personal finance app designed specifically for students and individuals.',
-      AppLanguage.romanUrdu: 'Apna Batwa ek 100% offline personal finance app hai jo khas tor par students aur individuals ke liye design ki gayi hai.',
+      AppLanguage.english: 'Apna Batwa is a 100% offline personal finance app designed for simple and smart personal money management.',
+      AppLanguage.romanUrdu: 'Apna Batwa ek 100% offline personal finance app hai jo aapke rozmarra ke hisaab kitaab ko aasan banane ke liye design ki gayi hai.',
     },
     'about_desc_2': {
       AppLanguage.english: 'Track daily income and expenses, manage Khata records with WhatsApp reminders, set monthly budgets, and track savings goals with complete privacy — no internet, login, or cloud servers required.',
@@ -2216,7 +2225,7 @@ class AppTranslations {
 
     // Onboarding aliases
     'onboarding_p1_title': {AppLanguage.english: 'Welcome to Apna Batwa', AppLanguage.romanUrdu: 'Apna Batwa Mein Khush Aamdeed'},
-    'onboarding_p1_desc': {AppLanguage.english: 'Your personal finance manager built specifically for students. Track income, expenses, and savings with ease.', AppLanguage.romanUrdu: 'Aapka zaati finance manager jo khaas taur par students ke liye banaya gaya hai. Aamdani, kharchay aur savings aasani se track karein.'},
+    'onboarding_p1_desc': {AppLanguage.english: 'Your personal finance manager built for clarity. Track income, expenses, and savings with ease.', AppLanguage.romanUrdu: 'Aapka zaati finance manager jo aapke rozmarra ke hisaab ke liye banaya gaya hai. Aamdani, kharchay aur savings aasani se track karein.'},
     'onboarding_p2_title': {AppLanguage.english: 'Smart Khata & Udhaar', AppLanguage.romanUrdu: 'Smart Khata aur Udhaar'},
     'onboarding_p2_desc': {AppLanguage.english: 'Never forget who owes you or who you owe money to. Keep clear records of all borrowing and lending.', AppLanguage.romanUrdu: 'Kabhie mat bhoolain k kis se kitne paise lene hain ya dene hain. Udhaar aur len den ka saaf hisab rakhein.'},
     'onboarding_p3_title': {AppLanguage.english: 'Budgets & Savings Goals', AppLanguage.romanUrdu: 'Budgets aur Savings Goals'},
@@ -2225,7 +2234,7 @@ class AppTranslations {
     'onboarding_p4_desc': {AppLanguage.english: 'All your financial data stays safely on your device. Protect your app with biometric or PIN lock.', AppLanguage.romanUrdu: 'Aapka tamam data aapke mobile mein safe rehta hai. PIN lock ya fingerprint se app secure karein.'},
 
     // About screen
-    'about_desc_p1': {AppLanguage.english: 'Apna Batwa is a student-focused personal finance app designed to help you track expenses, manage budgets, keep track of Khata (borrowing & lending), and save money easily.', AppLanguage.romanUrdu: 'Apna Batwa ek student-focused finance app hai jo aapke kharchon, budgets, Khata aur savings ko aasan banata hai.'},
+    'about_desc_p1': {AppLanguage.english: 'Apna Batwa is a simple personal finance app designed to help you track expenses, manage budgets, keep track of Khata (borrowing & lending), and save money easily.', AppLanguage.romanUrdu: 'Apna Batwa ek asaan aur pro personal finance app hai jo aapke kharchon, budgets, Khata aur savings ko aasan banata hai.'},
     'about_desc_p2': {AppLanguage.english: 'Built with privacy in mind. All your financial data is stored locally on your device.', AppLanguage.romanUrdu: 'Privacy ke saath banaya gaya hai. Aapka tamam data aapke mobile mein safe rehta hai.'},
     'about_developer': {AppLanguage.english: 'Developer', AppLanguage.romanUrdu: 'Developer'},
 
@@ -2284,8 +2293,16 @@ class AppTranslations {
   };
 
   static String tr(String key, AppLanguage lang) {
+    if (lang == AppLanguage.urdu ||
+        lang == AppLanguage.arabic ||
+        lang == AppLanguage.punjabi) {
+      final extra = ExtraLanguageTranslations.lookup(key, lang);
+      if (extra != null) return extra;
+    }
     final keyMap = _translations[key];
-    if (keyMap == null) return key;
+    if (keyMap == null) {
+      return ExtraLanguageTranslations.lookup(key, lang) ?? key;
+    }
     return keyMap[lang] ?? keyMap[AppLanguage.english] ?? key;
   }
 
@@ -2384,15 +2401,31 @@ class AppTranslations {
     }
     final pctStr = pctChange.abs().toStringAsFixed(1);
     if (pctChange > 0) {
-      if (lang == AppLanguage.romanUrdu) {
-        return 'Pichle mahine se $pctStr% ziyada';
+      switch (lang) {
+        case AppLanguage.urdu:
+          return 'پچھلے مہینے سے $pctStr% زیادہ';
+        case AppLanguage.arabic:
+          return 'أكثر من الشهر الماضي بنسبة $pctStr%';
+        case AppLanguage.punjabi:
+          return 'پچھلے مہینے نالوں $pctStr% ودھ';
+        case AppLanguage.romanUrdu:
+          return 'Pichle mahine se $pctStr% ziyada';
+        case AppLanguage.english:
+          return '$pctStr% more than last month';
       }
-      return '$pctStr% more than last month';
     } else if (pctChange < 0) {
-      if (lang == AppLanguage.romanUrdu) {
-        return 'Pichle mahine se $pctStr% kam';
+      switch (lang) {
+        case AppLanguage.urdu:
+          return 'پچھلے مہینے سے $pctStr% کم';
+        case AppLanguage.arabic:
+          return 'أقل من الشهر الماضي بنسبة $pctStr%';
+        case AppLanguage.punjabi:
+          return 'پچھلے مہینے نالوں $pctStr% گھٹ';
+        case AppLanguage.romanUrdu:
+          return 'Pichle mahine se $pctStr% kam';
+        case AppLanguage.english:
+          return '$pctStr% less than last month';
       }
-      return '$pctStr% less than last month';
     } else {
       return tr('reports_same_as_last_month', lang);
     }
@@ -2400,40 +2433,79 @@ class AppTranslations {
 
   // Dynamic Sentence Translators
   static String predictiveInsightSentence(AppLanguage lang, String formattedAmount) {
-    if (lang == AppLanguage.romanUrdu) {
-      return 'Aapke haalia kharchay ke mutabiq, is mahine aapka kul kharcha takreeban $formattedAmount hoga.';
+    switch (lang) {
+      case AppLanguage.urdu:
+        return 'آپ کے حالیہ اخراجات کے مطابق اس مہینے کل خرچ تقریباً $formattedAmount ہوگا۔';
+      case AppLanguage.arabic:
+        return 'بناءً على إنفاقك الأخير، من المتوقع أن تنفق حوالي $formattedAmount هذا الشهر.';
+      case AppLanguage.punjabi:
+        return 'تہاڈے حالیہ خرچے مطابق ایس مہینے کل خرچ تقریباً $formattedAmount ہووے گا۔';
+      case AppLanguage.romanUrdu:
+        return 'Aapke haalia kharchay ke mutabiq, is mahine aapka kul kharcha takreeban $formattedAmount hoga.';
+      case AppLanguage.english:
+        return "Based on your recent spending, you're on track to spend around $formattedAmount this month.";
     }
-    return "Based on your recent spending, you're on track to spend around $formattedAmount this month.";
   }
 
   static String highestCategorySentence(AppLanguage lang, String category, String percentage, String amount) {
     final localizedCat = translateCategory(category, lang);
-    if (lang == AppLanguage.romanUrdu) {
-      return 'Is dauran aapka sab se ziyada kharcha $localizedCat category mein $percentage% ($amount) hua hai.';
+    switch (lang) {
+      case AppLanguage.urdu:
+        return 'اس مدت میں سب سے زیادہ خرچ $localizedCat پر $percentage% ($amount) ہوا ہے۔';
+      case AppLanguage.arabic:
+        return 'أعلى فئة إنفاق لديك هي $localizedCat بنسبة $percentage% ($amount).';
+      case AppLanguage.punjabi:
+        return 'ایس ویلے سب توں ودھ خرچ $localizedCat اتے $percentage% ($amount) ہویا اے۔';
+      case AppLanguage.romanUrdu:
+        return 'Is dauran aapka sab se ziyada kharcha $localizedCat category mein $percentage% ($amount) hua hai.';
+      case AppLanguage.english:
+        return 'Your highest spending category for this period is $localizedCat at $percentage% ($amount).';
     }
-    return 'Your highest spending category for this period is $localizedCat at $percentage% ($amount).';
   }
 
   static String weekdayPatternSentence(AppLanguage lang, String dayName, String amount) {
-    final localizedDay = translateWeekdayName(dayName, lang);
-    if (lang == AppLanguage.romanUrdu) {
-      return 'Aapka sab se ziyada kharcha $localizedDay ko hota hai ($amount total).';
+    switch (lang) {
+      case AppLanguage.urdu:
+        return 'آپ کا سب سے زیادہ خرچ $dayName کو ہوتا ہے ($amount)۔';
+      case AppLanguage.arabic:
+        return 'تميل للإنفاق أكثر يوم $dayName ($amount إجمالاً).';
+      case AppLanguage.punjabi:
+        return 'تہاڈا سب توں ودھ خرچ $dayName نوں ہوندا اے ($amount)۔';
+      case AppLanguage.romanUrdu:
+        return 'Aapka sab se ziyada kharcha $dayName ko hota hai ($amount total).';
+      case AppLanguage.english:
+        return 'You tend to spend most on ${dayName}s ($amount total).';
     }
-    return 'You tend to spend most on ${dayName}s ($amount total).';
   }
 
   static String savingsRateSentence(AppLanguage lang, double rate) {
     final absRate = rate.abs().toStringAsFixed(0);
     if (rate >= 0) {
-      if (lang == AppLanguage.romanUrdu) {
-        return 'Aap ne is period ke dauran apni aamdani ka $absRate% bachaya hai.';
+      switch (lang) {
+        case AppLanguage.urdu:
+          return 'آپ نے اس مدت میں اپنی آمدنی کا $absRate% بچایا ہے۔';
+        case AppLanguage.arabic:
+          return 'لقد ادخرت $absRate% من دخلك خلال هذه الفترة.';
+        case AppLanguage.punjabi:
+          return 'تساں ایس ویلے اپنی آمدن دا $absRate% بچایا اے۔';
+        case AppLanguage.romanUrdu:
+          return 'Aap ne is period ke dauran apni aamdani ka $absRate% bachaya hai.';
+        case AppLanguage.english:
+          return 'You saved $absRate% of your income this period.';
       }
-      return 'You saved $absRate% of your income this period.';
     } else {
-      if (lang == AppLanguage.romanUrdu) {
-        return 'Is period mein aap ke kharchay aamdani se $absRate% ziyada thay.';
+      switch (lang) {
+        case AppLanguage.urdu:
+          return 'اس مدت میں آپ کے اخراجات آمدنی سے $absRate% زیادہ تھے۔';
+        case AppLanguage.arabic:
+          return 'تجاوزت مصروفاتك دخلك بنسبة $absRate% في هذه الفترة.';
+        case AppLanguage.punjabi:
+          return 'ایس ویلے تہاڈا خرچہ آمدن نالوں $absRate% ودھ سی۔';
+        case AppLanguage.romanUrdu:
+          return 'Is period mein aap ke kharchay aamdani se $absRate% ziyada thay.';
+        case AppLanguage.english:
+          return 'Your expenses exceeded income by $absRate% this period.';
       }
-      return 'Your expenses exceeded income by $absRate% this period.';
     }
   }
 }

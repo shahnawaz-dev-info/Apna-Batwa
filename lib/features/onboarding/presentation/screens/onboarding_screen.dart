@@ -64,7 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       _OnboardingItem(
         icon: Icons.shield_outlined,
-        color: AppColors.irisAccent,
+        color: primary,
         title: tr('onboarding_p4_title'),
         description: tr('onboarding_p4_desc'),
       ),

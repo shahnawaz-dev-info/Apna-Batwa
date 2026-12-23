@@ -37,7 +37,7 @@ class PdfExportService {
                       style: pw.TextStyle(
                         fontSize: 24,
                         fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blue800,
+                        color: PdfColors.grey900,
                       ),
                     ),
                     pw.Text(
@@ -77,7 +77,7 @@ class PdfExportService {
                   ];
                 }).toList(),
                 headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.blue700),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey900),
                 rowDecoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200))),
                 cellAlignment: pw.Alignment.centerLeft,
                 cellPadding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
@@ -105,7 +105,7 @@ class PdfExportService {
                   ];
                 }).toList(),
                 headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.blue700),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey900),
                 rowDecoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200))),
                 cellAlignment: pw.Alignment.centerLeft,
                 cellPadding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
@@ -129,7 +129,7 @@ class PdfExportService {
                 ],
               ],
               headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.blue700),
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.grey900),
               cellAlignment: pw.Alignment.centerLeft,
               cellPadding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
             ),
@@ -179,7 +179,7 @@ class PdfExportService {
                       style: pw.TextStyle(
                         fontSize: 22,
                         fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blue800,
+                        color: PdfColors.grey900,
                       ),
                     ),
                     pw.Text(
@@ -210,7 +210,7 @@ class PdfExportService {
                   ];
                 }).toList(),
                 headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.blue700),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey900),
                 rowDecoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200))),
                 cellAlignment: pw.Alignment.centerLeft,
                 cellPadding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 6),
@@ -232,7 +232,7 @@ class PdfExportService {
                   pw.Text('Total Expenses: ${CurrencyFormatter.formatCents(totalExp)}',
                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.red800)),
                   pw.Text('Net Flow: ${CurrencyFormatter.formatCents(totalInc - totalExp)}',
-                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
+                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.grey900)),
                 ],
               ),
             ),
@@ -274,7 +274,7 @@ class PdfExportService {
                   style: pw.TextStyle(
                     fontSize: 22,
                     fontWeight: pw.FontWeight.bold,
-                    color: PdfColors.blue900,
+                    color: PdfColors.grey900,
                   ),
                 ),
                 pw.SizedBox(height: 3),
@@ -315,7 +315,7 @@ class PdfExportService {
                 pw.Divider(thickness: 0.8, color: PdfColors.grey300),
                 pw.SizedBox(height: 6),
                 pw.Text(
-                  'Generated securely by Apna Batwa Smart Wallet',
+                  'Generated securely by Apna Batwa',
                   style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
                 ),
               ],
@@ -328,119 +328,6 @@ class PdfExportService {
     await Printing.sharePdf(
       bytes: await pdf.save(),
       filename: 'Receipt_$refId.pdf',
-    );
-  }
-
-  Future<void> exportParentMonthlySummaryPdf({
-    required String studentName,
-    required String monthLabel,
-    required int totalReceivedCents,
-    required int totalSpentCents,
-    required List<CategoryExpenseReport> categoryReport,
-    required int unpaidFeesCents,
-    required int messBillCents,
-  }) async {
-    final pdf = pw.Document();
-    final nowStr = CurrencyFormatter.formatDate(DateTime.now());
-    final remaining = totalReceivedCents - totalSpentCents;
-
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
-        build: (pw.Context context) {
-          return [
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(
-                      'Apna Batwa · Parent Monthly Hisaab',
-                      style: pw.TextStyle(
-                        fontSize: 20,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.purple800,
-                      ),
-                    ),
-                    pw.SizedBox(height: 2),
-                    pw.Text(
-                      'Student: $studentName · Period: $monthLabel',
-                      style: const pw.TextStyle(
-                        fontSize: 12,
-                        color: PdfColors.grey700,
-                      ),
-                    ),
-                  ],
-                ),
-                pw.Text(
-                  'Generated: $nowStr',
-                  style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
-                ),
-              ],
-            ),
-            pw.Divider(thickness: 1, color: PdfColors.grey300),
-            pw.SizedBox(height: 16),
-            pw.TableHelper.fromTextArray(
-              headers: ['Summary Metric', 'Amount (PKR)'],
-              data: [
-                ['Pocket Money / Income Received', CurrencyFormatter.formatCents(totalReceivedCents)],
-                ['Total Monthly Expenses', CurrencyFormatter.formatCents(totalSpentCents)],
-                ['Hostel Mess Estimated Bill', CurrencyFormatter.formatCents(messBillCents)],
-                ['Upcoming / Pending Fees', CurrencyFormatter.formatCents(unpaidFeesCents)],
-                ['Remaining Monthly Balance', CurrencyFormatter.formatCents(remaining)],
-              ],
-              headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.purple700),
-              rowDecoration: const pw.BoxDecoration(
-                border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200)),
-              ),
-              cellAlignment: pw.Alignment.centerLeft,
-              cellPadding: const pw.EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-            ),
-            pw.SizedBox(height: 22),
-            pw.Text(
-              'Category-Wise Spending Details',
-              style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
-            ),
-            pw.SizedBox(height: 8),
-            if (categoryReport.isEmpty)
-              pw.Text(
-                'No expense categories recorded for this period.',
-                style: const pw.TextStyle(color: PdfColors.grey600),
-              )
-            else
-              pw.TableHelper.fromTextArray(
-                headers: ['Category', 'Spent (PKR)', 'Share'],
-                data: categoryReport
-                    .map((c) => [
-                          c.categoryName,
-                          CurrencyFormatter.formatCents(c.totalCents),
-                          '${c.percentage.toStringAsFixed(1)}%',
-                        ])
-                    .toList(),
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.purple700),
-                rowDecoration: const pw.BoxDecoration(
-                  border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200)),
-                ),
-                cellAlignment: pw.Alignment.centerLeft,
-                cellPadding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-              ),
-            pw.SizedBox(height: 24),
-            pw.Text(
-              'Verified offline statement generated by Apna Batwa.',
-              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
-            ),
-          ];
-        },
-      ),
-    );
-
-    await Printing.sharePdf(
-      bytes: await pdf.save(),
-      filename: 'ApnaBatwa_Parent_Hisaab_${DateTime.now().millisecondsSinceEpoch}.pdf',
     );
   }
 

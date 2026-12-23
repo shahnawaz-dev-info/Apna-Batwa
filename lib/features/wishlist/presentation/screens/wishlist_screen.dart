@@ -24,33 +24,6 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
   String _wishlistSearchQuery = '';
   String _purchaseSearchQuery = '';
 
-  Future<void> _addHostelRationPack() async {
-    final repo = ref.read(wishlistRepositoryProvider);
-    const pack = [
-      ('Tea / Sugar / Biscuits (Chai)', 120000, 'Food', WishlistPriority.high),
-      ('Bath Soap / Toothpaste / Surf', 95000, 'Hostel/Rent', WishlistPriority.high),
-      ('Registers / Pens / Photocopies', 80000, 'Education', WishlistPriority.medium),
-      ('Snacks & Instant Noodles', 75000, 'Snacks', WishlistPriority.low),
-    ];
-    for (final entry in pack) {
-      await repo.addWishlistItem(
-        name: entry.$1,
-        priceCents: entry.$2,
-        category: entry.$3,
-        priority: entry.$4,
-        notes: 'Hostel Monthly Ration Preset',
-      );
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('4 Hostel Ration & Stationery items added!'),
-          backgroundColor: AppColors.positive(context),
-        ),
-      );
-    }
-  }
-
   @override
   void initState() {
     super.initState();
@@ -71,17 +44,10 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('wishlist_title')),
-        actions: [
-          TextButton.icon(
-            onPressed: _addHostelRationPack,
-            icon: const Icon(Icons.shopping_basket_outlined, size: 17),
-            label: const Text('Hostel Ration'),
-          ),
-        ],
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: AppColors.primaryBlue,
-          labelColor: AppColors.primaryBlue,
+          indicatorColor: AppColors.primary(context),
+          labelColor: AppColors.primary(context),
           unselectedLabelColor: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           tabs: [
@@ -98,8 +64,8 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primaryBlue,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.solidPrimary(context),
+        foregroundColor: AppColors.onSolidPrimary(context),
         onPressed: () {
           if (_tabController.index == 0) {
             AddWishlistModal.show(context);
@@ -189,8 +155,8 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
                 selected: _wishlistFilterIndex == 0,
                 label: Text('${tr('wishlist_tab_active')} (${activeItems.length})'),
                 onSelected: (val) => setState(() => _wishlistFilterIndex = 0),
-                selectedColor: AppColors.primaryBlue.withValues(alpha: 0.2),
-                checkmarkColor: AppColors.primaryBlue,
+                selectedColor: AppColors.primary(context).withValues(alpha: 0.2),
+                checkmarkColor: AppColors.primary(context),
               ),
               const SizedBox(width: 8),
               FilterChip(
@@ -243,7 +209,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
         priorityText = tr('wishlist_priority_medium');
         break;
       case WishlistPriority.low:
-        priorityColor = AppColors.primaryBlue;
+        priorityColor = AppColors.primary(context);
         priorityText = tr('wishlist_priority_low');
         break;
     }
@@ -304,7 +270,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
               ),
               Text(
                 CurrencyFormatter.formatCents(item.priceCents),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary(context)),
               ),
             ],
           ),

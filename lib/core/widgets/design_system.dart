@@ -191,7 +191,9 @@ class AppStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
     final bgColor = solid ? color : color.withValues(alpha: isDark ? 0.15 : 0.1);
-    final fgColor = solid ? Colors.white : color;
+    final fgColor = solid
+        ? (bgColor.computeLuminance() > 0.5 ? const Color(0xFF09090B) : Colors.white)
+        : color;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -249,7 +251,9 @@ class AppQuickAction extends StatelessWidget {
     final bg = filled
         ? accent
         : (isDark ? AppColors.cardElevatedDark : AppColors.cardLight);
-    final fg = filled ? Colors.white : accent;
+    final fg = filled
+        ? (bg.computeLuminance() > 0.5 ? const Color(0xFF09090B) : Colors.white)
+        : accent;
 
     return FintechBounce(
       onTap: onTap,

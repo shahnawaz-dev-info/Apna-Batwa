@@ -17,6 +17,9 @@ class SettingsSquareIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fg = color.computeLuminance() > 0.5
+        ? const Color(0xFF09090B)
+        : Colors.white;
     return Container(
       width: size,
       height: size,
@@ -25,7 +28,7 @@ class SettingsSquareIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.27),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: Colors.white, size: size * 0.56),
+      child: Icon(icon, color: fg, size: size * 0.56),
     );
   }
 }

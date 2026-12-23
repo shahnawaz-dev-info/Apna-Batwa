@@ -6,10 +6,18 @@ import 'colors.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData buildTheme(Brightness brightness, [BankThemeConfig? bank]) {
+  static ThemeData buildTheme(
+    Brightness brightness, [
+    BankThemeConfig? bank,
+    String? fontFamily,
+  ]) {
     final bankConfig = bank ?? AppColors.currentBank;
     final isDark = brightness == Brightness.dark;
-    final solidPrimary = bankConfig.primaryColor;
+    final isMono = bankConfig.preset == BankThemePreset.apnaBatwa;
+    final solidPrimary = isMono
+        ? (isDark ? const Color(0xFFFFFFFF) : const Color(0xFF09090B))
+        : bankConfig.primaryColor;
+    final onSolidPrimary = (isMono && isDark) ? const Color(0xFF09090B) : Colors.white;
     final primary = isDark ? bankConfig.primaryDarkTextColor : bankConfig.primaryLightColor;
     final secondary = isDark ? AppColors.successGreen : AppColors.successGreenLight;
     final error = isDark ? AppColors.expenseRed : AppColors.expenseRedLight;
@@ -20,37 +28,39 @@ class AppTheme {
     final textMain = isDark ? AppColors.textMainDark : AppColors.textMainLight;
     final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
     final textMuted = isDark ? AppColors.textMutedDark : AppColors.textMutedLight;
+    final isNastaliq = fontFamily == 'NotoNastaliqUrdu';
+    final double? lineH = isNastaliq ? 1.85 : null;
 
     final baseTextTheme = ThemeData(brightness: brightness).textTheme;
-    final textTheme = baseTextTheme.copyWith(
+    final rawTextTheme = baseTextTheme.copyWith(
       displaySmall: TextStyle(
         fontSize: 32,
         fontWeight: FontWeight.w800,
-        letterSpacing: -1.1,
+        letterSpacing: isNastaliq ? 0 : -1.1,
         color: textMain,
       ),
       headlineMedium: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
+        letterSpacing: isNastaliq ? 0 : -0.6,
         color: textMain,
       ),
       headlineSmall: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        letterSpacing: isNastaliq ? 0 : -0.4,
         color: textMain,
       ),
       titleLarge: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
+        letterSpacing: isNastaliq ? 0 : -0.3,
         color: textMain,
       ),
       titleMedium: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.15,
+        letterSpacing: isNastaliq ? 0 : -0.15,
         color: textMain,
       ),
       titleSmall: TextStyle(
@@ -61,22 +71,25 @@ class AppTheme {
       bodyLarge: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w400,
+        height: lineH,
         color: textMain,
       ),
       bodyMedium: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w400,
+        height: lineH,
         color: textSecondary,
       ),
       bodySmall: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w500,
+        height: lineH,
         color: textMuted,
       ),
       labelLarge: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.1,
+        letterSpacing: isNastaliq ? 0 : -0.1,
         color: textMain,
       ),
       labelMedium: TextStyle(
@@ -87,14 +100,18 @@ class AppTheme {
       labelSmall: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.3,
+        letterSpacing: isNastaliq ? 0 : 0.3,
         color: textMuted,
       ),
     );
+    final textTheme = fontFamily != null
+        ? rawTextTheme.apply(fontFamily: fontFamily)
+        : rawTextTheme;
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: fontFamily,
       primaryColor: primary,
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
@@ -103,10 +120,10 @@ class AppTheme {
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: primary,
-        onPrimary: Colors.white,
+        onPrimary: onSolidPrimary,
         secondary: secondary,
-        onSecondary: isDark ? AppColors.backgroundDark : Colors.white,
-        tertiary: AppColors.irisAccent,
+        onSecondary: Colors.white,
+        tertiary: secondary,
         onTertiary: Colors.white,
         error: error,
         onError: Colors.white,
@@ -167,7 +184,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: solidPrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: onSolidPrimary,
           disabledBackgroundColor: elevated,
           disabledForegroundColor: textMuted,
           elevation: 0,
@@ -186,7 +203,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: solidPrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: onSolidPrimary,
           elevation: 0,
           minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
@@ -234,7 +251,7 @@ class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: solidPrimary,
-        foregroundColor: Colors.white,
+        foregroundColor: onSolidPrimary,
         elevation: 0,
         focusElevation: 0,
         hoverElevation: 0,
@@ -246,11 +263,11 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return primary;
+            if (states.contains(WidgetState.selected)) return solidPrimary;
             return elevated;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return Colors.white;
+            if (states.contains(WidgetState.selected)) return onSolidPrimary;
             return textSecondary;
           }),
           side: WidgetStateProperty.all(BorderSide(color: border, width: 1)),
@@ -316,11 +333,11 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.white;
+          if (states.contains(WidgetState.selected)) return onSolidPrimary;
           return textSecondary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return primary;
+          if (states.contains(WidgetState.selected)) return solidPrimary;
           return elevated;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
@@ -330,17 +347,17 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: elevated,
-        selectedColor: primary,
-        secondarySelectedColor: primary,
-        checkmarkColor: Colors.white,
+        selectedColor: solidPrimary,
+        secondarySelectedColor: solidPrimary,
+        checkmarkColor: onSolidPrimary,
         side: BorderSide(color: border, width: 1),
         labelStyle: TextStyle(
           color: textMain,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
         ),
-        secondaryLabelStyle: const TextStyle(
-          color: Colors.white,
+        secondaryLabelStyle: TextStyle(
+          color: onSolidPrimary,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
         ),

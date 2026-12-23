@@ -103,7 +103,7 @@ class DashboardSettingsScreen extends ConsumerWidget {
             children: [
               SettingsToggleRow(
                 icon: Icons.menu_book_rounded,
-                iconColor: const Color(0xFFD97706),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('tab_khata'),
                 subtitle: tr('settings_dash_khata_sub'),
                 value: settings.enableKhata,
@@ -126,30 +126,6 @@ class DashboardSettingsScreen extends ConsumerWidget {
           SettingsGroupCard(
             children: [
               SettingsToggleRow(
-                icon: Icons.today_rounded,
-                iconColor: positive,
-                title: 'Daily Safe-to-Spend Card',
-                subtitle: 'Show daily pocket allowance remaining this month',
-                value: settings.showSafeToSpend,
-                onChanged: notifier.setShowSafeToSpend,
-              ),
-              SettingsToggleRow(
-                icon: Icons.bolt_rounded,
-                iconColor: primary,
-                title: '1-Tap Student Quick Chips',
-                subtitle: 'Chai, Notes, Ride & SMS Parser quick actions on Home',
-                value: settings.showQuickChips,
-                onChanged: notifier.setShowQuickChips,
-              ),
-              SettingsToggleRow(
-                icon: Icons.school_outlined,
-                iconColor: const Color(0xFF0284C7),
-                title: 'Campus & Hostel Glance',
-                subtitle: 'Upcoming exams, unpaid fees & daily mess summary',
-                value: settings.showCampusGlance,
-                onChanged: notifier.setShowCampusGlance,
-              ),
-              SettingsToggleRow(
                 icon: Icons.swap_vert_rounded,
                 iconColor: primary,
                 title: tr('settings_dash_income_expense'),
@@ -159,7 +135,7 @@ class DashboardSettingsScreen extends ConsumerWidget {
               ),
               SettingsToggleRow(
                 icon: Icons.donut_large_rounded,
-                iconColor: const Color(0xFF0284C7),
+                iconColor: positive,
                 title: tr('more_budget_title'),
                 subtitle: tr('settings_dash_budgets_sub'),
                 value: settings.showBudgets,
@@ -167,7 +143,7 @@ class DashboardSettingsScreen extends ConsumerWidget {
               ),
               SettingsToggleRow(
                 icon: Icons.repeat_rounded,
-                iconColor: const Color(0xFFE12D39),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('more_recurring_title'),
                 subtitle: tr('settings_dash_recurring_sub'),
                 value: settings.showRecurring,
@@ -175,7 +151,7 @@ class DashboardSettingsScreen extends ConsumerWidget {
               ),
               SettingsToggleRow(
                 icon: Icons.receipt_long_rounded,
-                iconColor: const Color(0xFF4F46E5),
+                iconColor: primary,
                 title: tr('dashboard_recent_transactions'),
                 subtitle: tr('settings_dash_recent_sub'),
                 value: settings.showRecentTransaction,
@@ -183,43 +159,11 @@ class DashboardSettingsScreen extends ConsumerWidget {
               ),
               SettingsToggleRow(
                 icon: Icons.lightbulb_outline_rounded,
-                iconColor: const Color(0xFF059669),
+                iconColor: positive,
                 title: tr('dashboard_tip_title'),
                 subtitle: tr('settings_dash_tips_sub'),
                 value: settings.showFinancialTips,
                 onChanged: notifier.setShowFinancialTips,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          const AppGroupLabel('Student Super-App Packs'),
-          SettingsGroupCard(
-            children: [
-              SettingsToggleRow(
-                icon: Icons.school_rounded,
-                iconColor: primary,
-                title: 'Campus & Study Pack',
-                subtitle: '75% Attendance, Timetable, CGPA, Exams, Pomodoro & Docs Vault',
-                value: settings.enableCampusPack,
-                onChanged: notifier.setEnableCampusPack,
-              ),
-              SettingsToggleRow(
-                icon: Icons.apartment_rounded,
-                iconColor: const Color(0xFFD97706),
-                title: 'Hostel & Group Split Pack',
-                subtitle: 'Roommate Split, Mess Bill, Meter Calc, Kameti & Borrowed Items',
-                value: settings.enableHostelPack,
-                onChanged: notifier.setEnableHostelPack,
-              ),
-              SettingsToggleRow(
-                icon: Icons.account_balance_wallet_outlined,
-                iconColor: positive,
-                title: 'Student Finance Pack',
-                subtitle: 'SMS Auto-Catch, Semester Fees, Trial Killer & Tuition Tracker',
-                value: settings.enableStudentFinancePack,
-                onChanged: notifier.setEnableStudentFinancePack,
               ),
             ],
           ),

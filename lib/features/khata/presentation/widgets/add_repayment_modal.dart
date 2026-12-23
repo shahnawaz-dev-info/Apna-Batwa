@@ -125,7 +125,7 @@ class _AddRepaymentModalState extends ConsumerState<AddRepaymentModal> {
                 'Payment exceeded amount owed — ${CurrencyFormatter.formatCents(overageCents)} $targetDesc.',
               ),
               duration: const Duration(seconds: 4),
-              backgroundColor: AppColors.primaryBlue,
+              backgroundColor: AppColors.positive(context),
             ),
           );
         }
@@ -160,7 +160,7 @@ class _AddRepaymentModalState extends ConsumerState<AddRepaymentModal> {
     final tr = ref.watch(translationsProvider);
     final isBorrowed = widget.recordType == 'borrowed';
     final actionTitle = isBorrowed ? tr('khata_log_repayment_borrowed') : tr('khata_log_repayment_lent');
-    final primaryColor = isBorrowed ? AppColors.successGreen : AppColors.primaryBlue;
+    final primaryColor = AppColors.successGreen;
 
     return Padding(
       padding: EdgeInsets.only(

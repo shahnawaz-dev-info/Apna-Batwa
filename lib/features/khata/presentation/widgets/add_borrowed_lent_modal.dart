@@ -181,7 +181,7 @@ class _AddBorrowedLentModalState extends ConsumerState<AddBorrowedLentModal> {
         ? (widget.existingBorrowed == null ? tr('khata_add_borrowed_title') : tr('khata_edit_borrowed_title'))
         : (widget.existingLent == null ? tr('khata_add_lent_title') : tr('khata_edit_lent_title'));
 
-    final primaryColor = widget.isBorrowed ? AppColors.warningAmber : AppColors.primaryBlue;
+    final primaryColor = widget.isBorrowed ? AppColors.expenseRed : AppColors.successGreen;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -309,7 +309,7 @@ class _AddBorrowedLentModalState extends ConsumerState<AddBorrowedLentModal> {
                 controller: _noteController,
                 decoration: InputDecoration(
                   labelText: tr('khata_note_label'),
-                  hintText: 'e.g. Hostel rent share, Lunch bill',
+                  hintText: 'e.g. Lunch share, Groceries',
                   prefixIcon: const Icon(Icons.note_alt_outlined),
                 ),
               ),

@@ -9,26 +9,12 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
 import '../../../budgets/presentation/screens/budget_management_screen.dart';
-import '../../../campus/presentation/screens/academic_tasks_screen.dart';
-import '../../../campus/presentation/screens/attendance_timetable_screen.dart';
-import '../../../campus/presentation/screens/campus_hub_screen.dart';
-import '../../../campus/presentation/screens/cgpa_calculator_screen.dart';
-import '../../../campus/presentation/screens/document_vault_screen.dart';
-import '../../../campus/presentation/screens/student_discounts_screen.dart';
-import '../../../campus/presentation/screens/study_habits_screen.dart';
-import '../../../campus/presentation/screens/study_timer_screen.dart';
 import '../../../dashboard/presentation/screens/virtual_card_screen.dart';
-import '../../../hostel/presentation/screens/bill_split_screen.dart';
-import '../../../hostel/presentation/screens/borrowed_items_screen.dart';
-import '../../../hostel/presentation/screens/kameti_screen.dart';
-import '../../../hostel/presentation/screens/mess_tracker_screen.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
 import '../../../reports/presentation/screens/reports_screen.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
 import '../../../security/presentation/providers/security_providers.dart';
 import '../../../security/presentation/screens/security_settings_screen.dart';
-import '../../../student_finance/presentation/screens/student_fees_screen.dart';
-import '../../../student_finance/presentation/screens/tuition_tracker_screen.dart';
 import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import 'about_screen.dart';
 import 'backup_restore_screen.dart';
@@ -95,10 +81,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   List<_SearchableSetting> _buildSearchIndex(String Function(String) tr) {
+    final primary = AppColors.primary(context);
     return [
       _SearchableSetting(
         icon: Icons.person_outline_rounded,
-        color: const Color(0xFF00875A),
+        color: const Color(0xFF10B981),
         title: tr('settings_profile_title'),
         parent: tr('settings_title'),
         keywords: 'name profile wallet cardholder privacy currency pkr',
@@ -106,143 +93,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.credit_card_rounded,
-        color: const Color(0xFF0F766E),
+        color: primary,
         title: tr('card_screen_title'),
         parent: tr('settings_profile_title'),
-        keywords: 'virtual debit card number 4921 skin holder emergency blood hostel id',
+        keywords: 'virtual debit card number 4921 skin holder',
         onTap: () => _push(const VirtualCardScreen()),
       ),
       _SearchableSetting(
-        icon: Icons.school_rounded,
-        color: const Color(0xFF701E7D),
-        title: 'Campus & Hostel Hub',
-        parent: 'Student Packs',
-        keywords: 'student campus hostel university super app packs',
-        onTap: () => _push(const CampusHubScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.call_split_rounded,
-        color: const Color(0xFF701E7D),
-        title: 'Bill Split & Meter Calc',
-        parent: 'Hostel Pack',
-        keywords: 'splitwise roommates trip pool electricity bijli meter rent split',
-        onTap: () => _push(const BillSplitScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.restaurant_rounded,
-        color: const Color(0xFFD97706),
-        title: 'Hostel Mess & Tiffin',
-        parent: 'Hostel Pack',
-        keywords: 'mess nashta lunch dinner tiffin hostel bill meal',
-        onTap: () => _push(const MessTrackerScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.loop_rounded,
-        color: const Color(0xFF00C48C),
-        title: 'Kameti / Bachat BC',
-        parent: 'Hostel Pack',
-        keywords: 'kameti bc committee bachat monthly',
-        onTap: () => _push(const KametiScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.devices_other_rounded,
-        color: const Color(0xFF0284C7),
-        title: 'Borrowed Items (Kis Ko Kya Diya)',
-        parent: 'Hostel Pack',
-        keywords: 'charger book keys power bank calculator lab coat lent borrowed',
-        onTap: () => _push(const BorrowedItemsScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.fact_check_outlined,
-        color: const Color(0xFF00C48C),
-        title: '75% Attendance & Timetable',
-        parent: 'Campus Pack',
-        keywords: 'attendance 75 classes bunk skip lecture timetable schedule room',
-        onTap: () => _push(const AttendanceTimetableScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.calculate_outlined,
-        color: const Color(0xFF0284C7),
-        title: 'CGPA & Grade Simulator',
-        parent: 'Campus Pack',
-        keywords: 'cgpa sgpa gpa grade credit hours hec target',
-        onTap: () => _push(const CgpaCalculatorScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.event_note_rounded,
-        color: const Color(0xFFD97706),
-        title: 'Exams & Assignments Countdown',
-        parent: 'Campus Pack',
-        keywords: 'exam mid final quiz assignment viva deadline',
-        onTap: () => _push(const AcademicTasksScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.hourglass_bottom_rounded,
-        color: const Color(0xFF701E7D),
-        title: 'Pomodoro Study Timer',
-        parent: 'Campus Pack',
-        keywords: 'study focus timer pomodoro deep work',
-        onTap: () => _push(const StudyTimerScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.self_improvement_rounded,
-        color: const Color(0xFF00C48C),
-        title: 'Habits & Namaz Routine',
-        parent: 'Campus Pack',
-        keywords: 'habit routine namaz coding water streak',
-        onTap: () => _push(const StudyHabitsScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.folder_special_outlined,
-        color: const Color(0xFF4F46E5),
-        title: 'Docs & Receipts Vault',
-        parent: 'Campus Pack',
-        keywords: 'id card roll slip challan receipt vault pdf photo notes',
-        onTap: () => _push(const DocumentVaultScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.verified_outlined,
-        color: const Color(0xFF059669),
-        title: 'Student Perks & Discounts',
-        parent: 'Campus Pack',
-        keywords: 'github jetbrains notion figma spotify bus student discount',
-        onTap: () => _push(const StudentDiscountsScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.school_outlined,
-        color: const Color(0xFFD97706),
-        title: 'Fees, Scholarships & Trial Killer',
-        parent: 'Student Finance',
-        keywords: 'semester fee hostel exam scholarship free trial subscription',
-        onTap: () => _push(const StudentFeesScreen()),
-      ),
-      _SearchableSetting(
-        icon: Icons.cast_for_education_rounded,
-        color: const Color(0xFF00C48C),
-        title: 'Home Tuition & Freelancing',
-        parent: 'Student Finance',
-        keywords: 'tuition student classes fiverr upwork usd pkr freelance',
-        onTap: () => _push(const TuitionTrackerScreen()),
-      ),
-      _SearchableSetting(
         icon: Icons.pie_chart_rounded,
-        color: const Color(0xFF701E7D),
-        title: 'Reports & Parent Hisaab PDF',
-        parent: 'Analytics',
-        keywords: 'reports analytics chart parent monthly summary pdf zero spend',
+        color: const Color(0xFF10B981),
+        title: tr('tab_reports'),
+        parent: tr('more_section_financial_tools'),
+        keywords: 'reports analytics chart monthly summary pdf export',
         onTap: () => _push(const ReportsScreen()),
       ),
       _SearchableSetting(
         icon: Icons.tune_rounded,
-        color: const Color(0xFF00875A),
+        color: const Color(0xFF10B981),
         title: tr('settings_dashboard_title'),
         parent: tr('settings_app_group'),
-        keywords: 'dashboard toggle enable disable khata savings student packs calculation',
+        keywords: 'dashboard toggle enable disable khata savings budget calculation',
         onTap: () => _push(const DashboardSettingsScreen()),
       ),
       _SearchableSetting(
         icon: Icons.account_balance_wallet_outlined,
-        color: const Color(0xFF059669),
+        color: const Color(0xFF10B981),
         title: tr('more_budget_title'),
         parent: tr('more_section_financial_tools'),
         keywords: 'budget limit monthly category kharch',
@@ -250,7 +125,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.savings_outlined,
-        color: const Color(0xFF00875A),
+        color: const Color(0xFF10B981),
         title: tr('more_savings_title'),
         parent: tr('more_section_financial_tools'),
         keywords: 'savings goal bachat target',
@@ -258,7 +133,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.repeat_rounded,
-        color: const Color(0xFFD97706),
+        color: const Color(0xFFEF4444),
         title: tr('more_recurring_title'),
         parent: tr('more_section_financial_tools'),
         keywords: 'recurring auto repeat subscription bills',
@@ -266,31 +141,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.favorite_outline_rounded,
-        color: const Color(0xFFE12D39),
-        title: '${tr('more_wishlist_title')} & Ration',
+        color: const Color(0xFFEF4444),
+        title: tr('more_wishlist_title'),
         parent: tr('more_section_financial_tools'),
-        keywords: 'wishlist shopping purchase buy khareedari hostel ration grocery',
+        keywords: 'wishlist shopping purchase buy khareedari',
         onTap: () => _push(const WishlistScreen()),
       ),
       _SearchableSetting(
         icon: Icons.brightness_6_rounded,
-        color: const Color(0xFF334155),
+        color: primary,
         title: tr('settings_appearance_title'),
         parent: tr('settings_app_group'),
-        keywords: 'theme dark light system bank skin sadapay nayapay meezan hbl ubl',
+        keywords: 'theme dark light system bank skin monochrome black white emerald coral',
         onTap: () => _push(const AppearanceSettingsScreen()),
       ),
       _SearchableSetting(
         icon: Icons.language_rounded,
-        color: const Color(0xFF059669),
+        color: const Color(0xFF10B981),
         title: tr('settings_language_title'),
         parent: tr('settings_app_group'),
-        keywords: 'language english roman urdu zaban region currency pkr',
+        keywords: 'language english urdu roman arabic punjabi nastaliq zaban',
         onTap: () => _push(const LanguageSettingsScreen()),
       ),
       _SearchableSetting(
         icon: Icons.notifications_active_rounded,
-        color: const Color(0xFFE12D39),
+        color: const Color(0xFFEF4444),
         title: tr('more_notifications_title'),
         parent: tr('settings_app_group'),
         keywords: 'notifications alerts reminders khata budget',
@@ -298,15 +173,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.shield_rounded,
-        color: const Color(0xFF4F46E5),
+        color: primary,
         title: tr('more_security_title'),
         parent: tr('settings_app_group'),
-        keywords: 'security pin lock decoy friend privacy biometric fingerprint auto lock',
+        keywords: 'security pin lock decoy privacy biometric fingerprint',
         onTap: () => _push(const SecuritySettingsScreen()),
       ),
       _SearchableSetting(
         icon: Icons.cloud_upload_rounded,
-        color: const Color(0xFF0284C7),
+        color: primary,
         title: tr('more_backup_title'),
         parent: tr('settings_data_title'),
         keywords: 'backup restore json export import data storage',
@@ -314,7 +189,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.storage_rounded,
-        color: const Color(0xFF0D9488),
+        color: const Color(0xFF10B981),
         title: tr('settings_data_title'),
         parent: tr('settings_data_info_group'),
         keywords: 'pdf csv export storage records sqlite offline',
@@ -322,7 +197,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.info_rounded,
-        color: const Color(0xFF00875A),
+        color: const Color(0xFF10B981),
         title: tr('more_about_title'),
         parent: tr('settings_about_title'),
         keywords: 'about version developer info apna batwa',
@@ -330,7 +205,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.support_agent_rounded,
-        color: const Color(0xFF64748B),
+        color: primary,
         title: tr('settings_about_title'),
         parent: tr('settings_data_info_group'),
         keywords: 'support feedback contact share whats new email update install',
@@ -359,9 +234,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       dashSettings.showRecurring,
       dashSettings.showRecentTransaction,
       dashSettings.showFinancialTips,
-      dashSettings.enableCampusPack,
-      dashSettings.enableHostelPack,
-      dashSettings.enableStudentFinancePack,
     ].where((e) => e).length;
 
     final normalizedQuery = _query.trim().toLowerCase();
@@ -463,11 +335,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
+                        color: AppColors.solidPrimary(context),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: primary.withValues(alpha: 0.26),
+                            color: primary.withValues(alpha: 0.22),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
@@ -478,8 +350,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         cardholderName.isNotEmpty
                             ? cardholderName[0].toUpperCase()
                             : 'A',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.onSolidPrimary(context),
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -524,28 +396,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: 22),
 
-              // Group 1: Card, Campus & Financial Tools
+              // Group 1: Reports, Card & Financial Tools
               AppGroupLabel(tr('more_section_financial_tools')),
               SettingsGroupCard(
                 children: [
                   SettingsDrillRow(
-                    icon: Icons.school_rounded,
-                    iconColor: primary,
-                    title: 'Campus & Hostel Super Hub',
-                    subtitle: 'Attendance, CGPA, Mess, Split, Kameti, Vault & Tuition',
-                    onTap: () => _push(const CampusHubScreen()),
+                    icon: Icons.pie_chart_rounded,
+                    iconColor: const Color(0xFF10B981),
+                    title: tr('tab_reports'),
+                    subtitle: 'Charts, Category Breakdown & PDF Export',
+                    onTap: () => _push(const ReportsScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.credit_card_rounded,
-                    iconColor: const Color(0xFF0F766E),
+                    iconColor: primary,
                     title: tr('card_screen_title'),
-                    subtitle: '${tr('card_settings_sub')} · Emergency ID',
+                    subtitle: tr('card_settings_sub'),
                     valueText: activeBank.name,
                     onTap: () => _push(const VirtualCardScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.account_balance_wallet_rounded,
-                    iconColor: const Color(0xFF00875A),
+                    iconColor: const Color(0xFF10B981),
                     title: tr('more_section_financial_tools'),
                     subtitle: tr('settings_finance_tools_sub'),
                     onTap: () => _push(const FinanceToolsSettingsScreen()),
@@ -561,15 +433,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   SettingsDrillRow(
                     icon: Icons.tune_rounded,
-                    iconColor: const Color(0xFF059669),
+                    iconColor: const Color(0xFF10B981),
                     title: tr('settings_dashboard_title'),
                     subtitle: tr('settings_dashboard_sub'),
-                    valueText: '$activeModulesCount/10',
+                    valueText: '$activeModulesCount/7',
                     onTap: () => _push(const DashboardSettingsScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.brightness_6_rounded,
-                    iconColor: const Color(0xFF334155),
+                    iconColor: primary,
                     title: tr('settings_appearance_title'),
                     subtitle: activeBank.name,
                     valueText: _themeLabel(themeMode, tr),
@@ -577,20 +449,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   SettingsDrillRow(
                     icon: Icons.language_rounded,
-                    iconColor: const Color(0xFF059669),
+                    iconColor: const Color(0xFF10B981),
                     title: tr('settings_language_title'),
-                    valueText: lang == AppLanguage.romanUrdu ? 'Roman Urdu' : 'English',
+                    valueText: lang.nativeLabel,
                     onTap: () => _push(const LanguageSettingsScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.notifications_active_rounded,
-                    iconColor: const Color(0xFFE12D39),
+                    iconColor: const Color(0xFFEF4444),
                     title: tr('more_notifications_title'),
                     onTap: () => _push(const NotificationSettingsScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.shield_rounded,
-                    iconColor: const Color(0xFF4F46E5),
+                    iconColor: primary,
                     title: tr('more_security_title'),
                     valueText: isPinEnabled ? 'ON' : 'OFF',
                     onTap: () => _push(const SecuritySettingsScreen()),
@@ -606,14 +478,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   SettingsDrillRow(
                     icon: Icons.storage_rounded,
-                    iconColor: const Color(0xFF0284C7),
+                    iconColor: primary,
                     title: tr('settings_data_title'),
                     valueText: 'Offline',
                     onTap: () => _push(const DataSettingsScreen()),
                   ),
                   SettingsDrillRow(
                     icon: Icons.info_rounded,
-                    iconColor: const Color(0xFF64748B),
+                    iconColor: primary,
                     title: tr('settings_about_title'),
                     valueText: 'v$_version',
                     onTap: () => _push(const AboutSupportSettingsScreen()),

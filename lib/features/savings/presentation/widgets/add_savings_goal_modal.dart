@@ -137,7 +137,7 @@ class _AddSavingsGoalModalState extends ConsumerState<AddSavingsGoalModal> {
                 children: [
                   Text(
                     isEditing ? tr('savings_modal_edit_title') : tr('savings_modal_add_title'),
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary(context)),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -198,8 +198,8 @@ class _AddSavingsGoalModalState extends ConsumerState<AddSavingsGoalModal> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.solidPrimary(context),
+                    foregroundColor: AppColors.onSolidPrimary(context),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

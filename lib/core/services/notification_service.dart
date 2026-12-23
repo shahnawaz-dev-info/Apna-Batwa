@@ -95,7 +95,7 @@ class NotificationService {
           builder: (ctx) => AlertDialog(
             title: Row(
               children: [
-                Icon(Icons.notifications_active, color: AppColors.primaryBlue),
+                Icon(Icons.notifications_active, color: AppColors.primary(ctx)),
                 const SizedBox(width: 8),
                 const Text('Enable Notifications'),
               ],
@@ -109,7 +109,10 @@ class NotificationService {
                 child: const Text('Not Now'),
               ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.solidPrimary(ctx),
+                  foregroundColor: AppColors.onSolidPrimary(ctx),
+                ),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Allow'),
               ),

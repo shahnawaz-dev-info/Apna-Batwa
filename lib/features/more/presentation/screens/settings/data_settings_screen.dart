@@ -48,7 +48,7 @@ class DataSettingsScreen extends ConsumerWidget {
             children: [
               SettingsDrillRow(
                 icon: Icons.cloud_upload_outlined,
-                iconColor: const Color(0xFF0284C7),
+                iconColor: AppColors.primary(context),
                 title: tr('more_backup_title'),
                 subtitle: tr('more_backup_sub'),
                 onTap: () => Navigator.push(
@@ -64,7 +64,7 @@ class DataSettingsScreen extends ConsumerWidget {
             children: [
               SettingsDrillRow(
                 icon: Icons.picture_as_pdf_outlined,
-                iconColor: const Color(0xFFE12D39),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('transactions_export_pdf'),
                 subtitle: tr('settings_export_pdf_sub'),
                 onTap: () async {
@@ -77,7 +77,7 @@ class DataSettingsScreen extends ConsumerWidget {
               ),
               SettingsDrillRow(
                 icon: Icons.table_chart_outlined,
-                iconColor: const Color(0xFF059669),
+                iconColor: const Color(0xFF10B981),
                 title: tr('transactions_export_csv'),
                 subtitle: tr('settings_export_csv_sub'),
                 onTap: () async {
@@ -89,7 +89,7 @@ class DataSettingsScreen extends ConsumerWidget {
               ),
               SettingsDrillRow(
                 icon: Icons.analytics_outlined,
-                iconColor: const Color(0xFF7C3AED),
+                iconColor: AppColors.primary(context),
                 title: tr('reports_export_tooltip'),
                 subtitle: tr('settings_export_report_sub'),
                 onTap: () async {
@@ -119,31 +119,31 @@ class DataSettingsScreen extends ConsumerWidget {
             children: [
               SettingsInfoRow(
                 icon: Icons.south_west_rounded,
-                iconColor: const Color(0xFF059669),
+                iconColor: const Color(0xFF10B981),
                 title: 'Income Records',
                 value: '$incomeCount',
               ),
               SettingsInfoRow(
                 icon: Icons.north_east_rounded,
-                iconColor: const Color(0xFFE12D39),
+                iconColor: const Color(0xFFEF4444),
                 title: 'Expense Records',
                 value: '$expenseCount',
               ),
               SettingsInfoRow(
                 icon: Icons.menu_book_outlined,
-                iconColor: const Color(0xFFD97706),
+                iconColor: const Color(0xFFEF4444),
                 title: 'Khata Entries',
                 value: '$khataCount',
               ),
               SettingsInfoRow(
                 icon: Icons.savings_outlined,
-                iconColor: AppColors.irisAccent,
+                iconColor: AppColors.primary(context),
                 title: 'Savings Goals',
                 value: '$goalsCount',
               ),
-              const SettingsInfoRow(
+              SettingsInfoRow(
                 icon: Icons.storage_rounded,
-                iconColor: Color(0xFF475569),
+                iconColor: AppColors.primary(context),
                 title: 'Storage Mode',
                 value: 'Local Offline',
               ),

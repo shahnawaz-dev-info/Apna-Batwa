@@ -35,28 +35,28 @@ class WhatsNewModal extends ConsumerWidget {
 
     final highlights = [
       (
-        Icons.school_rounded,
-        primary,
-        'Campus & Hostel Super Hub',
-        '75% Attendance Guard, Weekly Timetable, CGPA Simulator, Exam Countdowns, Study Timer, Habits, and Offline Docs Vault.',
-      ),
-      (
-        Icons.call_split_rounded,
-        AppColors.positive(context),
-        'Hostel Mess, Splitwise & Kameti',
-        'Split bills & room bijli meter with friends, auto-sync to Khata, track daily Mess bills, Kameti BC, and Lent Items.',
-      ),
-      (
-        Icons.sms_outlined,
-        AppColors.warning(context),
-        'Student Finance & Safe-to-Spend',
-        'Daily pocket limit, 1-Tap Quick Chips, JazzCash/EasyPaisa SMS Auto-Catch, Semester Fees, Trial Killer & Parent PDF.',
-      ),
-      (
         Icons.palette_outlined,
-        const Color(0xFF701E7D),
-        'Royal Plum (#701E7D) & Student Packs',
-        'New 3-color signature theme with toggleable Student Packs, Emergency Hostelite ID, and Friend Decoy PIN.',
+        primary,
+        'Apna Batwa · Monochrome + 2 Colors',
+        'Crisp White & Pitch Black interface accented solely with Emerald (#10B981) and Coral (#EF4444) plus custom wallet logo.',
+      ),
+      (
+        Icons.account_balance_wallet_rounded,
+        AppColors.positive(context),
+        'Pure, Effortless Personal Finance',
+        'Zero clutter: fast Income & Expense tracking, clear Monthly Budgets, Savings Goals, and recurring bills.',
+      ),
+      (
+        Icons.menu_book_rounded,
+        AppColors.negative(context),
+        'Smart Khata & Instant Reports',
+        'Track Borrowed & Lent balances effortlessly and view interactive charts with PDF & CSV exports.',
+      ),
+      (
+        Icons.translate_rounded,
+        primary,
+        '5 Languages + Noto Nastaliq Urdu',
+        'Switch seamlessly offline between English, اردو (NotoNastaliqUrdu RTL), Roman Urdu, العربية & پنجابی.',
       ),
     ];
 

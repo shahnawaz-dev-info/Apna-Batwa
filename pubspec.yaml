@@ -1,7 +1,7 @@
 name: apnabatwa
-description: "Apna Batwa - Offline-first personal finance app for students."
+description: "Apna Batwa - Minimalist Offline Personal Finance, Budget & Khata App."
 publish_to: 'none'
-version: 2.0.0+3
+version: 2.2.0+5
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -49,3 +49,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/app_icon.png
+  fonts:
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic.ttf

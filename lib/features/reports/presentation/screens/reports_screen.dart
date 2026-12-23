@@ -1,19 +1,13 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
-import '../../../../core/providers/student_settings_provider.dart';
-import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/services/pdf_export_service.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
-import '../../../campus/presentation/providers/student_providers.dart';
-import '../../../expenses/presentation/providers/expense_providers.dart';
-import '../../../income/presentation/providers/income_providers.dart';
 import '../../../khata/presentation/providers/khata_providers.dart';
 import '../providers/analytics_providers.dart';
 import '../providers/reports_providers.dart' hide DateTimeRange;
@@ -22,14 +16,14 @@ class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
   static List<Color> get _chartColors => [
-    AppColors.primaryDark,
-    AppColors.successGreen,
-    AppColors.expenseRed,
-    AppColors.warningAmber,
-    const Color(0xFFA855F7),
-    const Color(0xFFEC4899),
-    const Color(0xFF06B6D4),
-    const Color(0xFFF97316),
+    const Color(0xFF10B981),
+    const Color(0xFFEF4444),
+    const Color(0xFF52525B),
+    const Color(0xFF059669),
+    const Color(0xFFDC2626),
+    const Color(0xFF27272A),
+    const Color(0xFF34D399),
+    const Color(0xFFF87171),
   ];
 
   @override
@@ -54,12 +48,6 @@ class ReportsScreen extends ConsumerWidget {
     final categoryReport = ref.watch(categoryExpenseReportProvider);
     final trendPoints = ref.watch(incomeExpenseTrendProvider);
     final khataSummary = ref.watch(khataSummaryProvider);
-    final totalIncomeCents = ref.watch(totalIncomeCentsProvider);
-    final totalExpenseCents = ref.watch(totalExpensesCentsProvider);
-    final messSummary = ref.watch(currentMonthMessSummaryProvider);
-    final unpaidFeesCents = ref.watch(totalUnpaidFeesCentsProvider);
-    final studentSettings = ref.watch(studentSettingsProvider);
-    final studentName = ref.watch(cardholderNameProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -78,23 +66,6 @@ class ReportsScreen extends ConsumerWidget {
                       style: AppTypography.screenTitle(AppColors.textPrimary(context)),
                     ),
                   ),
-                  AppHeaderIconButton(
-                    icon: Icons.family_restroom_rounded,
-                    tooltip: 'Parent Monthly Hisaab PDF',
-                    onTap: () async {
-                      final monthLabel = DateFormat('MMMM yyyy').format(DateTime.now());
-                      await PdfExportService.instance.exportParentMonthlySummaryPdf(
-                        studentName: studentName,
-                        monthLabel: monthLabel,
-                        totalReceivedCents: totalIncomeCents,
-                        totalSpentCents: totalExpenseCents,
-                        categoryReport: categoryReport,
-                        unpaidFeesCents: unpaidFeesCents,
-                        messBillCents: messSummary.estimatedBillCents,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 8),
                   AppHeaderIconButton(
                     icon: Icons.picture_as_pdf_outlined,
                     tooltip: tr('reports_export_tooltip'),
@@ -195,11 +166,13 @@ class ReportsScreen extends ConsumerWidget {
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isSelected ? primary : AppColors.card(context),
+                            color: isSelected
+                                ? AppColors.solidPrimary(context)
+                                : AppColors.card(context),
                             borderRadius: BorderRadius.circular(AppRadii.pill),
                             border: Border.all(
                               color: isSelected
-                                  ? primary
+                                  ? AppColors.solidPrimary(context)
                                   : (isDark
                                       ? Colors.white.withValues(alpha: 0.07)
                                       : AppColors.borderLight),
@@ -210,7 +183,9 @@ class ReportsScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected ? Colors.white : AppColors.textSecondary(context),
+                              color: isSelected
+                                  ? AppColors.onSolidPrimary(context)
+                                  : AppColors.textSecondary(context),
                             ),
                           ),
                         ),
@@ -802,129 +777,6 @@ class ReportsScreen extends ConsumerWidget {
                         );
                       }),
                     ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 7. Smart Student Financial Coach & Zero-Spend Challenge
-              _buildSectionCard(
-                context,
-                isDark: isDark,
-                title: 'Student Coach & Zero-Spend Challenge',
-                subtitle: 'Smart spending analysis & daily bachat streak',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: primary.withValues(alpha: isDark ? 0.14 : 0.08),
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            categoryReport.isNotEmpty
-                                ? 'Top Drain: ${categoryReport.first.categoryName} (${categoryReport.first.percentage.toStringAsFixed(1)}% of expenses)'
-                                : 'Track expenses for personalized AI-free coaching insights.',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
-                              color: AppColors.textPrimary(context),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Tip: Agar rozana sirf Rs. 100 Chai/Snacks se bachayein to 3 mahine mein Rs. 9,000 aur 1 saal mein Rs. 36,500 save honge.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: AppColors.textSecondary(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Zero-Spend Challenge Streak',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13.5,
-                                  color: AppColors.textPrimary(context),
-                                ),
-                              ),
-                              Text(
-                                '${studentSettings.zeroSpendStreakDays} / ${studentSettings.zeroSpendTargetDays} days completed',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: positive,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                          ),
-                          onPressed: () async {
-                            await ref
-                                .read(studentSettingsProvider.notifier)
-                                .checkInZeroSpendToday();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text('Zero-Spend Day checked in! Keep going!'),
-                                  backgroundColor: positive,
-                                ),
-                              );
-                            }
-                          },
-                          icon: const Icon(Icons.local_fire_department_rounded, size: 17),
-                          label: const Text('Check-in Today'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    AppProgressBar(
-                      progress: studentSettings.zeroSpendTargetDays > 0
-                          ? studentSettings.zeroSpendStreakDays /
-                              studentSettings.zeroSpendTargetDays
-                          : 0,
-                      color: positive,
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final monthLabel = DateFormat('MMMM yyyy').format(DateTime.now());
-                          await PdfExportService.instance.exportParentMonthlySummaryPdf(
-                            studentName: studentName,
-                            monthLabel: monthLabel,
-                            totalReceivedCents: totalIncomeCents,
-                            totalSpentCents: totalExpenseCents,
-                            categoryReport: categoryReport,
-                            unpaidFeesCents: unpaidFeesCents,
-                            messBillCents: messSummary.estimatedBillCents,
-                          );
-                        },
-                        icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
-                        label: const Text('Download Parent Monthly Hisaab PDF'),
-                      ),
-                    ),
                   ],
                 ),
               ),

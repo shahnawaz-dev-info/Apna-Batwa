@@ -25,21 +25,21 @@ class AppearanceSettingsScreen extends ConsumerWidget {
         tr('more_theme_dark'),
         tr('settings_theme_dark_sub'),
         Icons.dark_mode_rounded,
-        const Color(0xFF334155),
+        primary,
       ),
       (
         ThemeMode.light,
         tr('more_theme_light'),
         tr('settings_theme_light_sub'),
         Icons.light_mode_rounded,
-        const Color(0xFFF59E0B),
+        const Color(0xFFEF4444),
       ),
       (
         ThemeMode.system,
         tr('more_theme_system'),
         tr('settings_theme_system_sub'),
         Icons.brightness_auto_rounded,
-        const Color(0xFF00875A),
+        const Color(0xFF10B981),
       ),
     ];
 

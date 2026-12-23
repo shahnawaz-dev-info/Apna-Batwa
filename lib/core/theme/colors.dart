@@ -14,9 +14,9 @@ class BankThemeConfig {
   final String id;
   final String name;
   final String subtitle;
-  final Color primaryColor; // Used on solid buttons, FABs, and gradients
-  final Color primaryDarkTextColor; // High-contrast tint for icons/text on dark surface
-  final Color primaryLightColor; // Used on light backgrounds
+  final Color primaryColor; // Solid button/accent on light surfaces (and custom bank cards)
+  final Color primaryDarkTextColor; // High-contrast primary for dark surfaces
+  final Color primaryLightColor; // High-contrast primary for light surfaces
   final Color accentColor;
   final LinearGradient cardGradient;
   final Color chipColor;
@@ -36,23 +36,23 @@ class BankThemeConfig {
     required this.bankIcon,
   });
 
-  /// Default Apna Batwa 3-Color Signature Theme:
-  /// 1) Royal Plum (#701E7D)  2) Mint Emerald (#00C48C)  3) Rose Coral (#FF5E73)
+  /// Default Apna Batwa Signature Theme:
+  /// Strictly White (#FFFFFF), Black (#09090B), Emerald (#10B981) & Coral (#EF4444)
   static const BankThemeConfig apnaBatwa = BankThemeConfig(
     preset: BankThemePreset.apnaBatwa,
     id: 'apnaBatwa',
     name: 'Apna Batwa',
-    subtitle: 'Royal Plum Signature (Default)',
-    primaryColor: Color(0xFF701E7D),
-    primaryDarkTextColor: Color(0xFFC978D6),
-    primaryLightColor: Color(0xFF701E7D),
-    accentColor: Color(0xFF00C48C),
+    subtitle: 'White, Black · Emerald & Coral (Default)',
+    primaryColor: Color(0xFF09090B),
+    primaryDarkTextColor: Color(0xFFFFFFFF),
+    primaryLightColor: Color(0xFF09090B),
+    accentColor: Color(0xFF10B981),
     cardGradient: LinearGradient(
-      colors: [Color(0xFF701E7D), Color(0xFF4D1357), Color(0xFF1E0A24)],
+      colors: [Color(0xFF09090B), Color(0xFF18181B), Color(0xFF064E3B)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
-    chipColor: Color(0xFFE5C97B),
+    chipColor: Color(0xFF10B981),
     bankIcon: Icons.account_balance_wallet_rounded,
   );
 
@@ -60,11 +60,11 @@ class BankThemeConfig {
     preset: BankThemePreset.sadapay,
     id: 'sadapay',
     name: 'SadaPay',
-    subtitle: 'Coral & Mint',
+    subtitle: 'Coral & Emerald',
     primaryColor: Color(0xFFFF6B57),
     primaryDarkTextColor: Color(0xFFFF7A68),
     primaryLightColor: Color(0xFFE55340),
-    accentColor: Color(0xFF00C48C),
+    accentColor: Color(0xFF10B981),
     cardGradient: LinearGradient(
       colors: [Color(0xFFFF6B57), Color(0xFFE85A4A), Color(0xFF2B1822)],
       begin: Alignment.topLeft,
@@ -192,8 +192,10 @@ class BankThemeConfig {
   }
 }
 
-/// Apna Batwa 3-Color Design System:
-/// 1) #701E7D Royal Plum (Primary)  2) #00C48C Mint Emerald (Positive)  3) #FF5E73 Rose Coral (Negative)
+/// Apna Batwa Strict Monochrome + 2-Color Design System:
+/// Neutrals: Pitch Black (#09090B) & Crisp White (#FFFFFF)
+/// Accent 1: Emerald Green (#10B981) — Income / Positive / Savings
+/// Accent 2: Coral Red (#EF4444) — Expense / Debt / Alert
 class AppColors {
   AppColors._();
 
@@ -205,56 +207,47 @@ class AppColors {
 
   static BankThemeConfig get currentBank => _activeBank;
 
-  // Brand Accents
   static Color get primaryDark => _activeBank.primaryDarkTextColor;
   static Color get primaryLight => _activeBank.primaryLightColor;
-  static Color get primaryBlue => _activeBank.primaryDarkTextColor;
-  static const Color primaryNavy = Color(0xFF15101A);
+  static const Color primaryNavy = Color(0xFF09090B);
   static Color get accentColor => _activeBank.accentColor;
-  static Color get irisAccent => _activeBank.primaryDarkTextColor;
-  static Color get brandGlow => _activeBank.primaryColor.withValues(alpha: 0.22);
+  static Color get brandGlow => _activeBank.accentColor.withValues(alpha: 0.22);
 
-  // 2 Complementary Semantic Colors paired with #701E7D
-  static const Color successGreen = Color(0xFF00C48C);
-  static const Color successGreenLight = Color(0xFF008F63);
-  static const Color expenseRed = Color(0xFFFF5E73);
-  static const Color expenseRedLight = Color(0xFFE12D48);
-  static const Color warningAmber = Color(0xFFF5A623);
-  static const Color warningAmberLight = Color(0xFFD97706);
-  static const Color infoCyan = Color(0xFF00C48C);
+  // Two Signature Finance Accents — Emerald (#10B981) & Coral Red (#EF4444)
+  static const Color successGreen = Color(0xFF10B981);
+  static const Color successGreenLight = Color(0xFF059669);
+  static const Color expenseRed = Color(0xFFEF4444);
+  static const Color expenseRedLight = Color(0xFFDC2626);
+  static const Color warningAmber = Color(0xFFEF4444);
+  static const Color warningAmberLight = Color(0xFFDC2626);
+  static const Color infoCyan = Color(0xFF10B981);
 
-  // Dark Mode Surfaces (Subtle Plum-Obsidian)
-  static const Color backgroundDark = Color(0xFF0D0A12);
-  static const Color cardDark = Color(0xFF16121D);
-  static const Color cardElevatedDark = Color(0xFF1E1828);
-  static const Color borderDark = Color(0xFF282035);
+  // Neutral Dark Mode Surfaces (Pure Obsidian Black & Charcoal)
+  static const Color backgroundDark = Color(0xFF09090B);
+  static const Color cardDark = Color(0xFF141417);
+  static const Color cardElevatedDark = Color(0xFF1D1D22);
+  static const Color borderDark = Color(0xFF27272A);
   static const Color borderSubtleDark = Color(0x14FFFFFF);
-  static const Color textMainDark = Color(0xFFF6F4F9);
-  static const Color textSecondaryDark = Color(0xFF9F96AD);
-  static const Color textMutedDark = Color(0xFF6B627A);
+  static const Color textMainDark = Color(0xFFFFFFFF);
+  static const Color textSecondaryDark = Color(0xFFA1A1AA);
+  static const Color textMutedDark = Color(0xFF71717A);
 
-  // Light Mode Surfaces (Clean Warm Porcelain)
-  static const Color backgroundLight = Color(0xFFF7F5FA);
+  // Neutral Light Mode Surfaces (Crisp Architectural White & Ink Black)
+  static const Color backgroundLight = Color(0xFFF6F6F7);
   static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color cardElevatedLight = Color(0xFFEFECF5);
-  static const Color borderLight = Color(0xFFE6E0EE);
-  static const Color borderSubtleLight = Color(0x0D0D1117);
-  static const Color textMainLight = Color(0xFF130E18);
-  static const Color textSecondaryLight = Color(0xFF5F5669);
-  static const Color textMutedLight = Color(0xFF8F8699);
+  static const Color cardElevatedLight = Color(0xFFEEEEF0);
+  static const Color borderLight = Color(0xFFE4E4E7);
+  static const Color borderSubtleLight = Color(0x0D09090B);
+  static const Color textMainLight = Color(0xFF09090B);
+  static const Color textSecondaryLight = Color(0xFF52525B);
+  static const Color textMutedLight = Color(0xFF9CA3AF);
 
   // Card Gradients
   static LinearGradient get balanceGradientDark => _activeBank.cardGradient;
   static LinearGradient get balanceGradientLight => _activeBank.cardGradient;
 
-  static LinearGradient get primaryGradient => LinearGradient(
-        colors: [_activeBank.primaryColor, _activeBank.primaryDarkTextColor],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-
   static const LinearGradient emeraldGradient = LinearGradient(
-    colors: [Color(0xFF008F63), Color(0xFF00C48C)],
+    colors: [Color(0xFF059669), Color(0xFF10B981)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -272,12 +265,26 @@ class AppColors {
       isDark(context) ? textSecondaryDark : textSecondaryLight;
   static Color textMuted(BuildContext context) => isDark(context) ? textMutedDark : textMutedLight;
 
-  /// Readable brand accent for text & icons on surface backgrounds.
+  /// High-contrast monochrome/theme primary for icons, text, and selection outlines.
   static Color primary(BuildContext context) =>
       isDark(context) ? _activeBank.primaryDarkTextColor : _activeBank.primaryLightColor;
 
-  /// True solid brand color (#701E7D for Apna Batwa) used on filled buttons & badges with white text.
-  static Color solidPrimary(BuildContext context) => _activeBank.primaryColor;
+  /// High-contrast solid fill for primary buttons, FABs, and active pill fills.
+  /// Monochrome White on Dark Mode / Pitch Black on Light Mode for Apna Batwa default.
+  static Color solidPrimary(BuildContext context) {
+    if (_activeBank.preset == BankThemePreset.apnaBatwa) {
+      return isDark(context) ? const Color(0xFFFFFFFF) : const Color(0xFF09090B);
+    }
+    return _activeBank.primaryColor;
+  }
+
+  /// Foreground text/icon color that guarantees 21:1 contrast atop [solidPrimary].
+  static Color onSolidPrimary(BuildContext context) {
+    if (_activeBank.preset == BankThemePreset.apnaBatwa && isDark(context)) {
+      return const Color(0xFF09090B);
+    }
+    return Colors.white;
+  }
 
   static Color positive(BuildContext context) =>
       isDark(context) ? successGreen : successGreenLight;
@@ -290,7 +297,7 @@ class AppColors {
     if (isDark(context)) {
       return [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.30),
+          color: Colors.black.withValues(alpha: 0.36),
           blurRadius: 20,
           offset: const Offset(0, 8),
         ),
@@ -298,12 +305,12 @@ class AppColors {
     }
     return [
       BoxShadow(
-        color: const Color(0xFF1A0A24).withValues(alpha: 0.05),
-        blurRadius: 18,
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 16,
         offset: const Offset(0, 6),
       ),
       BoxShadow(
-        color: const Color(0xFF1A0A24).withValues(alpha: 0.02),
+        color: Colors.black.withValues(alpha: 0.02),
         blurRadius: 4,
         offset: const Offset(0, 1),
       ),

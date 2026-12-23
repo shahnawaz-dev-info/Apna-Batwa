@@ -4,27 +4,26 @@ class AppConstants {
   static const String defaultLocale = 'en_PK';
 
   static const List<String> incomeSources = [
-    'Home',
-    'Pocket Money',
     'Salary',
-    'Internship',
+    'Business',
     'Freelancing',
-    'Scholarship',
+    'Allowance',
+    'Bonus',
     'Gift',
+    'Investment',
     'Other',
   ];
 
   static const List<String> defaultExpenseCategories = [
     'Food',
+    'Groceries',
     'Transport',
-    'Education',
-    'Hostel/Rent',
-    'Mobile/Internet',
+    'Bills & Utilities',
+    'Rent / Home',
+    'Mobile / Internet',
     'Shopping',
-    'Snacks',
     'Health',
-    'Entertainment',
-    'Software/Subscriptions',
+    'Education',
     'Other',
   ];
 

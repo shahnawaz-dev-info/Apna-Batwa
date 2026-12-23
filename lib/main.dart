@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/localization/app_language.dart';
 import 'core/providers/theme_providers.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
@@ -31,16 +32,22 @@ class ApnaBatwaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final bankConfig = ref.watch(activeBankConfigProvider);
+    final lang = ref.watch(appLanguageProvider);
+    final fontFamily = lang.fontFamily;
     AppColors.setBankConfig(bankConfig);
 
     return MaterialApp(
       title: 'Apna Batwa',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.buildTheme(Brightness.light, bankConfig),
-      darkTheme: AppTheme.buildTheme(Brightness.dark, bankConfig),
+      theme: AppTheme.buildTheme(Brightness.light, bankConfig, fontFamily),
+      darkTheme: AppTheme.buildTheme(Brightness.dark, bankConfig, fontFamily),
       themeMode: themeMode,
       home: const InitialFlowWrapper(),
       builder: (context, child) {
+        final wrapped = Directionality(
+          textDirection: lang.textDirection,
+          child: child ?? const SizedBox.shrink(),
+        );
         return LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth > 600) {
@@ -68,12 +75,12 @@ class ApnaBatwaApp extends ConsumerWidget {
                     ],
                   ),
                   child: ClipRect(
-                    child: child ?? const SizedBox.shrink(),
+                    child: wrapped,
                   ),
                 ),
               );
             }
-            return child ?? const SizedBox.shrink();
+            return wrapped;
           },
         );
       },

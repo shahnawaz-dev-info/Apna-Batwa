@@ -57,7 +57,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               children: [
                 SettingsToggleRow(
                   icon: Icons.pie_chart_outline_rounded,
-                  iconColor: const Color(0xFFD97706),
+                  iconColor: const Color(0xFFEF4444),
                   title: tr('notif_budget_warnings'),
                   subtitle: 'Notify at 90%+ or 100% of monthly budget limit',
                   value: settings.budgetAlerts,
@@ -73,7 +73,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ),
                 SettingsToggleRow(
                   icon: Icons.menu_book_outlined,
-                  iconColor: const Color(0xFF2563EB),
+                  iconColor: AppColors.primary(context),
                   title: tr('notif_khata_reminders'),
                   subtitle: 'Scheduled alerts for borrowed & lent due dates',
                   value: settings.khataReminders,
@@ -89,7 +89,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ),
                 SettingsToggleRow(
                   icon: Icons.savings_outlined,
-                  iconColor: const Color(0xFF059669),
+                  iconColor: const Color(0xFF10B981),
                   title: tr('notif_savings_reminders'),
                   subtitle: 'Remind 3 days before a savings target date',
                   value: settings.savingsReminders,

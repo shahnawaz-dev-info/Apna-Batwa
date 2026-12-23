@@ -116,9 +116,9 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                 height: 16,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: filled ? AppColors.primaryBlue : (isDark ? Colors.white24 : Colors.black12),
+                  color: filled ? AppColors.primary(context) : (isDark ? Colors.white24 : Colors.black12),
                   border: Border.all(
-                    color: filled ? AppColors.primaryBlue : (isDark ? Colors.white38 : Colors.black26),
+                    color: filled ? AppColors.primary(context) : (isDark ? Colors.white38 : Colors.black26),
                     width: 2,
                   ),
                 ),

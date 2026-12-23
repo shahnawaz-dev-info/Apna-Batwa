@@ -122,7 +122,7 @@ class _AboutSupportSettingsScreenState
                         if (pwa.canInstall && !pwa.isInstalled)
                           SettingsDrillRow(
                             icon: Icons.install_mobile_rounded,
-                            iconColor: const Color(0xFF2563EB),
+                            iconColor: AppColors.primary(context),
                             title: tr('pwa_install_title'),
                             subtitle: tr('pwa_install_sub'),
                             onTap: () => PwaService.instance.promptInstall(),
@@ -133,7 +133,7 @@ class _AboutSupportSettingsScreenState
                               : Icons.refresh_rounded,
                           iconColor: pwa.updateAvailable
                               ? positive
-                              : const Color(0xFF0284C7),
+                              : AppColors.primary(context),
                           title: pwa.updateAvailable
                               ? tr('pwa_update_title')
                               : tr('pwa_check_updates'),
@@ -162,7 +162,7 @@ class _AboutSupportSettingsScreenState
             children: [
               SettingsDrillRow(
                 icon: Icons.info_outline_rounded,
-                iconColor: const Color(0xFF2563EB),
+                iconColor: AppColors.primary(context),
                 title: tr('more_about_title'),
                 subtitle: tr('more_about_sub'),
                 valueText: 'v$_version',
@@ -173,7 +173,7 @@ class _AboutSupportSettingsScreenState
               ),
               SettingsDrillRow(
                 icon: Icons.auto_awesome_rounded,
-                iconColor: AppColors.irisAccent,
+                iconColor: AppColors.primary(context),
                 title: '${tr('whats_new_title').trim()} $_version',
                 subtitle: tr('settings_whats_new_sub'),
                 onTap: () => WhatsNewModal.show(
@@ -190,14 +190,14 @@ class _AboutSupportSettingsScreenState
             children: [
               SettingsDrillRow(
                 icon: Icons.ios_share_rounded,
-                iconColor: const Color(0xFF059669),
+                iconColor: const Color(0xFF10B981),
                 title: tr('more_share_title'),
                 subtitle: tr('more_share_sub'),
                 onTap: () => _shareApp(tr('more_share_message')),
               ),
               SettingsDrillRow(
                 icon: Icons.mail_outline_rounded,
-                iconColor: const Color(0xFFD97706),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('more_contact_title'),
                 subtitle: tr('more_contact_sub'),
                 onTap: () => _launchContactEmail(tr('more_no_email_app')),

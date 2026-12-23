@@ -16,59 +16,81 @@ class LanguageSettingsScreen extends ConsumerWidget {
     final tr = ref.watch(translationsProvider);
     final currentLang = ref.watch(appLanguageProvider);
     final primary = AppColors.primary(context);
+    final positive = AppColors.positive(context);
+    final negative = AppColors.negative(context);
 
-    final languages = [
-      (
-        AppLanguage.english,
-        tr('more_lang_english'),
-        'Use English across all screens & reports',
-        Icons.language_rounded,
-        const Color(0xFF2563EB),
-      ),
-      (
-        AppLanguage.romanUrdu,
-        tr('more_lang_roman_urdu'),
-        'Poore app mein asaan Roman Urdu istemaal karein',
-        Icons.translate_rounded,
-        const Color(0xFF059669),
-      ),
-    ];
+    final badgeColors = [primary, positive, primary, negative, positive];
 
     return Scaffold(
       appBar: AppBar(title: Text(tr('settings_language_title'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          AppGroupLabel(tr('more_app_language')),
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(14),
+            color: primary.withValues(alpha: AppColors.isDark(context) ? 0.12 : 0.08),
+            borderColor: primary.withValues(alpha: 0.25),
+            child: Row(
+              children: [
+                AppIconBadge(
+                  icon: Icons.font_download_outlined,
+                  color: primary,
+                  circle: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '5 Languages · اردو اور پنجابی میں Noto Nastaliq Urdu فونٹ آف لائن شامل ہے۔',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.5,
+                      color: AppColors.textPrimary(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          AppGroupLabel('${tr('more_app_language')} (5 Max)'),
           SettingsGroupCard(
-            children: languages.map((lang) {
-              final selected = lang.$1 == currentLang;
+            children: List.generate(AppLanguage.values.length, (i) {
+              final lang = AppLanguage.values[i];
+              final selected = lang == currentLang;
+              final iconColor = badgeColors[i % badgeColors.length];
               return FintechBounce(
                 scaleFactor: 0.99,
-                onTap: () => ref.read(appLanguageProvider.notifier).setLanguage(lang.$1),
+                onTap: () => ref.read(appLanguageProvider.notifier).setLanguage(lang),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   child: Row(
                     children: [
-                      SettingsSquareIcon(icon: lang.$4, color: lang.$5),
+                      SettingsSquareIcon(
+                        icon: lang.isRtl ? Icons.text_fields_rounded : Icons.language_rounded,
+                        color: iconColor,
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              lang.$2,
+                              lang.nativeLabel,
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                                fontSize: lang.fontFamily == 'NotoNastaliqUrdu' ? 16 : 15,
+                                fontFamily: lang.fontFamily,
+                                fontWeight: FontWeight.w700,
+                                height: lang.fontFamily == 'NotoNastaliqUrdu' ? 1.6 : 1.2,
                                 color: AppColors.textPrimary(context),
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              lang.$3,
+                              lang.subtitleLabel,
                               style: TextStyle(
                                 fontSize: 12,
+                                fontFamily: lang.fontFamily,
+                                height: lang.fontFamily == 'NotoNastaliqUrdu' ? 1.6 : 1.3,
                                 color: AppColors.textSecondary(context),
                               ),
                             ),
@@ -86,21 +108,21 @@ class LanguageSettingsScreen extends ConsumerWidget {
                   ),
                 ),
               );
-            }).toList(),
+            }),
           ),
           const SizedBox(height: 22),
           AppGroupLabel(tr('settings_region_group')),
-          const SettingsGroupCard(
+          SettingsGroupCard(
             children: [
               SettingsInfoRow(
                 icon: Icons.payments_outlined,
-                iconColor: Color(0xFF0D9488),
+                iconColor: positive,
                 title: 'Currency',
                 value: 'PKR (${AppConstants.currencySymbol})',
               ),
               SettingsInfoRow(
                 icon: Icons.public_rounded,
-                iconColor: Color(0xFF4F46E5),
+                iconColor: primary,
                 title: 'Region Format',
                 value: AppConstants.defaultLocale,
               ),

@@ -349,4 +349,38 @@ class StudyHabits extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('RunSessionTableData')
+class RunSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get activityType => text()(); // 'run', 'walk', 'treadmill'
+  IntColumn get distanceMeters => integer()();
+  IntColumn get durationSeconds => integer()();
+  IntColumn get caloriesBurned => integer().withDefault(const Constant(0))();
+  IntColumn get avgPaceSecPerKm => integer().withDefault(const Constant(0))();
+  BoolColumn get usedGps => boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get date => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('GymWorkoutTableData')
+class GymWorkouts extends Table {
+  TextColumn get id => text()();
+  TextColumn get splitName => text()(); // 'Push', 'Pull', 'Legs', 'Full Body', etc.
+  TextColumn get exerciseName => text()();
+  IntColumn get sets => integer().withDefault(const Constant(3))();
+  IntColumn get reps => integer().withDefault(const Constant(10))();
+  RealColumn get weightKg => real().withDefault(const Constant(20.0))();
+  IntColumn get durationMinutes => integer().withDefault(const Constant(45))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get date => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 

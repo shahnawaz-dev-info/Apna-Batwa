@@ -47,7 +47,7 @@ class BudgetManagementScreen extends ConsumerWidget {
                   ),
                   Row(
                     children: [
-                      Icon(Icons.calendar_month_outlined, color: AppColors.primaryBlue, size: 20),
+                      Icon(Icons.calendar_month_outlined, color: AppColors.primary(context), size: 20),
                       const SizedBox(width: 8),
                       Text(
                         DateFormat('MMMM yyyy').format(selectedMonthYear),
@@ -85,8 +85,8 @@ class BudgetManagementScreen extends ConsumerWidget {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.solidPrimary(context),
+                    foregroundColor: AppColors.onSolidPrimary(context),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),

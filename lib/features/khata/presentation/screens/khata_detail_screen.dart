@@ -112,7 +112,7 @@ class KhataDetailScreen extends ConsumerWidget {
 
     final statusColor = (remainingCents <= 0 || status == DebtStatus.fullyPaid)
         ? AppColors.successGreen
-        : (status == DebtStatus.partiallyPaid ? AppColors.primaryBlue : AppColors.warningAmber);
+        : (status == DebtStatus.partiallyPaid ? AppColors.primary(context) : AppColors.warningAmber);
 
     final statusLabel = (remainingCents <= 0 || status == DebtStatus.fullyPaid)
         ? 'Fully Paid'
@@ -287,8 +287,8 @@ class KhataDetailScreen extends ConsumerWidget {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isBorrowed ? AppColors.successGreen : AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: isBorrowed ? AppColors.successGreen : AppColors.solidPrimary(context),
+                    foregroundColor: isBorrowed ? Colors.white : AppColors.onSolidPrimary(context),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -360,7 +360,7 @@ class KhataDetailScreen extends ConsumerWidget {
 
                     final iconData = isAddition ? Icons.add_circle_outline : Icons.check_circle_outline;
                     final iconColor = isAddition
-                        ? (isBorrowed ? AppColors.warningAmber : AppColors.primaryBlue)
+                        ? (isBorrowed ? AppColors.warningAmber : AppColors.primary(context))
                         : AppColors.successGreen;
 
                     final actionPrefix = isAddition

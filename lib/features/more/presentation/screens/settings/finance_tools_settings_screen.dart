@@ -37,7 +37,7 @@ class FinanceToolsSettingsScreen extends ConsumerWidget {
             children: [
               SettingsDrillRow(
                 icon: Icons.account_balance_wallet_outlined,
-                iconColor: const Color(0xFF2563EB),
+                iconColor: AppColors.primary(context),
                 title: tr('more_budget_title'),
                 subtitle: tr('more_budget_sub'),
                 valueText: budgetsCount > 0 ? '$budgetsCount' : null,
@@ -48,7 +48,7 @@ class FinanceToolsSettingsScreen extends ConsumerWidget {
               ),
               SettingsDrillRow(
                 icon: Icons.savings_outlined,
-                iconColor: AppColors.irisAccent,
+                iconColor: AppColors.primary(context),
                 title: tr('more_savings_title'),
                 subtitle: tr('more_savings_sub'),
                 valueText: savingsCount > 0 ? '$savingsCount' : null,
@@ -65,7 +65,7 @@ class FinanceToolsSettingsScreen extends ConsumerWidget {
             children: [
               SettingsDrillRow(
                 icon: Icons.repeat_rounded,
-                iconColor: const Color(0xFFD97706),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('more_recurring_title'),
                 subtitle: tr('more_recurring_sub'),
                 valueText: recurringCount > 0 ? '$recurringCount' : null,
@@ -76,7 +76,7 @@ class FinanceToolsSettingsScreen extends ConsumerWidget {
               ),
               SettingsDrillRow(
                 icon: Icons.favorite_outline_rounded,
-                iconColor: const Color(0xFFE12D39),
+                iconColor: const Color(0xFFEF4444),
                 title: tr('more_wishlist_title'),
                 subtitle: tr('more_wishlist_sub'),
                 valueText: wishlistCount > 0 ? '$wishlistCount' : null,

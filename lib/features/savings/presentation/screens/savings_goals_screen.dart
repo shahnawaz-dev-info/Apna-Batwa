@@ -39,8 +39,8 @@ class SavingsGoalsScreen extends ConsumerWidget {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.solidPrimary(context),
+                    foregroundColor: AppColors.onSolidPrimary(context),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -124,7 +124,7 @@ class SavingsGoalsScreen extends ConsumerWidget {
         deadlineColor = AppColors.warningAmber;
       } else {
         deadlineText = '$diffDays d';
-        deadlineColor = AppColors.primaryBlue;
+        deadlineColor = AppColors.primary(context);
       }
     }
 
@@ -155,12 +155,12 @@ class SavingsGoalsScreen extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: (isAchieved ? AppColors.successGreen : AppColors.primaryBlue).withValues(alpha: 0.12),
+                          color: (isAchieved ? AppColors.successGreen : AppColors.primary(context)).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           isAchieved ? Icons.verified : Icons.savings_outlined,
-                          color: isAchieved ? AppColors.successGreen : AppColors.primaryBlue,
+                          color: isAchieved ? AppColors.successGreen : AppColors.primary(context),
                           size: 20,
                         ),
                       ),
@@ -218,8 +218,8 @@ class SavingsGoalsScreen extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: (pct / 100).clamp(0.0, 1.0),
                   minHeight: 10,
-                  backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation<Color>(isAchieved ? AppColors.successGreen : AppColors.primaryBlue),
+                  backgroundColor: AppColors.primary(context).withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(isAchieved ? AppColors.successGreen : AppColors.primary(context)),
                 ),
               ),
               const SizedBox(height: 10),
@@ -232,7 +232,7 @@ class SavingsGoalsScreen extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isAchieved ? AppColors.successGreen : AppColors.primaryBlue,
+                      color: isAchieved ? AppColors.successGreen : AppColors.primary(context),
                     ),
                   ),
                   ElevatedButton.icon(

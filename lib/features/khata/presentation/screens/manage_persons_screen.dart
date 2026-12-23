@@ -73,12 +73,12 @@ class ManagePersonsScreen extends ConsumerWidget {
                 ),
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.12),
+                    backgroundColor: AppColors.primary(context).withValues(alpha: 0.12),
                     child: Text(
                       person.name.isNotEmpty ? person.name[0].toUpperCase() : '?',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
+                        color: AppColors.primary(context),
                       ),
                     ),
                   ),

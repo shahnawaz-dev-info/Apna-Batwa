@@ -182,7 +182,7 @@ class _AddPersonModalState extends ConsumerState<AddPersonModal> {
                 controller: _noteController,
                 decoration: InputDecoration(
                   labelText: tr('khata_note_label'),
-                  hintText: 'e.g. Cousin, Hostel Room 204',
+                  hintText: 'e.g. Friend, Colleague',
                   prefixIcon: const Icon(Icons.note_alt_outlined),
                 ),
               ),
@@ -191,8 +191,8 @@ class _AddPersonModalState extends ConsumerState<AddPersonModal> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.solidPrimary(context),
+                    foregroundColor: AppColors.onSolidPrimary(context),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -200,10 +200,13 @@ class _AddPersonModalState extends ConsumerState<AddPersonModal> {
                   ),
                   onPressed: _isSaving ? null : () => _submit(tr),
                   child: _isSaving
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            color: AppColors.onSolidPrimary(context),
+                            strokeWidth: 2,
+                          ),
                         )
                       : Text(
                           widget.existingPerson == null ? tr('khata_save_person') : tr('khata_update_person'),

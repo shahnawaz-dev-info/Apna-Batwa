@@ -117,8 +117,8 @@ class _TransactionFilterModalState extends ConsumerState<TransactionFilterModal>
                     return FilterChip(
                       selected: isSelected,
                       label: Text(AppTranslations.translateCategory(catName, ref.watch(appLanguageProvider))),
-                      selectedColor: AppColors.primaryBlue.withValues(alpha: 0.2),
-                      checkmarkColor: AppColors.primaryBlue,
+                      selectedColor: AppColors.primary(context).withValues(alpha: 0.2),
+                      checkmarkColor: AppColors.primary(context),
                       onSelected: (val) {
                         setState(() {
                           if (val) {
@@ -211,8 +211,8 @@ class _TransactionFilterModalState extends ConsumerState<TransactionFilterModal>
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.solidPrimary(context),
+                  foregroundColor: AppColors.onSolidPrimary(context),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {

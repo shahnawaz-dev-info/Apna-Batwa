@@ -70,11 +70,11 @@ class _ProfileWalletSettingsScreenState
                   width: 78,
                   height: 78,
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    color: AppColors.solidPrimary(context),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: primary.withValues(alpha: 0.28),
+                        color: primary.withValues(alpha: 0.22),
                         blurRadius: 24,
                         offset: const Offset(0, 8),
                       ),
@@ -85,8 +85,8 @@ class _ProfileWalletSettingsScreenState
                     cardholderName.isNotEmpty
                         ? cardholderName[0].toUpperCase()
                         : 'A',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.onSolidPrimary(context),
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
                     ),
@@ -141,7 +141,7 @@ class _ProfileWalletSettingsScreenState
             children: [
               SettingsToggleRow(
                 icon: Icons.visibility_off_outlined,
-                iconColor: AppColors.irisAccent,
+                iconColor: AppColors.primary(context),
                 title: tr('settings_hide_balances'),
                 subtitle: tr('settings_hide_balances_sub'),
                 value: isHidden,
@@ -150,7 +150,7 @@ class _ProfileWalletSettingsScreenState
               ),
               SettingsDrillRow(
                 icon: Icons.credit_card_rounded,
-                iconColor: const Color(0xFF00875A),
+                iconColor: const Color(0xFF10B981),
                 title: tr('card_screen_title'),
                 subtitle: tr('card_settings_sub'),
                 onTap: () => Navigator.push(
@@ -160,7 +160,7 @@ class _ProfileWalletSettingsScreenState
               ),
               const SettingsInfoRow(
                 icon: Icons.payments_outlined,
-                iconColor: Color(0xFF059669),
+                iconColor: Color(0xFF10B981),
                 title: 'Currency',
                 value: 'PKR (Rs.)',
               ),
