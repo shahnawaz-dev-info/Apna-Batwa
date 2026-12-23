@@ -4,6 +4,7 @@ import '../../../../../core/localization/app_translations.dart';
 import '../../../../../core/providers/theme_providers.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/design_system.dart';
+import '../../../../dashboard/presentation/screens/virtual_card_screen.dart';
 import 'settings_widgets.dart';
 
 class ProfileWalletSettingsScreen extends ConsumerStatefulWidget {
@@ -146,6 +147,16 @@ class _ProfileWalletSettingsScreenState
                 value: isHidden,
                 onChanged: (val) =>
                     ref.read(isBalanceHiddenProvider.notifier).setHidden(val),
+              ),
+              SettingsDrillRow(
+                icon: Icons.credit_card_rounded,
+                iconColor: const Color(0xFF00875A),
+                title: tr('card_screen_title'),
+                subtitle: tr('card_settings_sub'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const VirtualCardScreen()),
+                ),
               ),
               const SettingsInfoRow(
                 icon: Icons.payments_outlined,

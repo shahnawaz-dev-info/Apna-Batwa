@@ -6,9 +6,10 @@ import 'colors.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData buildTheme(Brightness brightness) {
+  static ThemeData buildTheme(Brightness brightness, [BankThemeConfig? bank]) {
+    final bankConfig = bank ?? AppColors.currentBank;
     final isDark = brightness == Brightness.dark;
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final primary = isDark ? bankConfig.primaryColor : bankConfig.primaryLightColor;
     final secondary = isDark ? AppColors.successGreen : AppColors.successGreenLight;
     final error = isDark ? AppColors.expenseRed : AppColors.expenseRedLight;
     final bg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;

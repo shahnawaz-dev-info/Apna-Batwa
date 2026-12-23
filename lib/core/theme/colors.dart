@@ -1,26 +1,217 @@
 import 'package:flutter/material.dart';
 
-/// Unified Apna Batwa design system — inspired by Revolut / Wise minimalist fintech.
+enum BankThemePreset {
+  apnaBatwa,
+  sadapay,
+  nayapay,
+  meezan,
+  hbl,
+  ubl,
+}
+
+class BankThemeConfig {
+  final BankThemePreset preset;
+  final String id;
+  final String name;
+  final String subtitle;
+  final Color primaryColor;
+  final Color primaryLightColor;
+  final Color accentColor;
+  final LinearGradient cardGradient;
+  final Color chipColor;
+  final IconData bankIcon;
+
+  const BankThemeConfig({
+    required this.preset,
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.primaryColor,
+    required this.primaryLightColor,
+    required this.accentColor,
+    required this.cardGradient,
+    required this.chipColor,
+    required this.bankIcon,
+  });
+
+  /// New Default: Emerald & Obsidian (Strictly 2-3 clean fintech colors)
+  static const BankThemeConfig apnaBatwa = BankThemeConfig(
+    preset: BankThemePreset.apnaBatwa,
+    id: 'apnaBatwa',
+    name: 'Apna Batwa',
+    subtitle: 'Emerald Minimalist (Default)',
+    primaryColor: Color(0xFF00C48C), // Signature Emerald Green (Dark mode)
+    primaryLightColor: Color(0xFF00875A), // Crisp Forest Emerald (Light mode)
+    accentColor: Color(0xFF00C48C),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFF0D1F1B), Color(0xFF102A23), Color(0xFF0A1614)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFE5C97B),
+    bankIcon: Icons.account_balance_wallet_rounded,
+  );
+
+  static const BankThemeConfig sadapay = BankThemeConfig(
+    preset: BankThemePreset.sadapay,
+    id: 'sadapay',
+    name: 'SadaPay',
+    subtitle: 'Coral & Mint',
+    primaryColor: Color(0xFFFF6B57),
+    primaryLightColor: Color(0xFFE55340),
+    accentColor: Color(0xFF00C48C),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFFFF6B57), Color(0xFFE85A4A), Color(0xFF2B1822)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFFFD700),
+    bankIcon: Icons.flash_on_rounded,
+  );
+
+  static const BankThemeConfig nayapay = BankThemeConfig(
+    preset: BankThemePreset.nayapay,
+    id: 'nayapay',
+    name: 'NayaPay',
+    subtitle: 'Vibrant Orange',
+    primaryColor: Color(0xFFFF6A1A),
+    primaryLightColor: Color(0xFFE65100),
+    accentColor: Color(0xFF00C2A8),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFFFF5A00), Color(0xFFD94800), Color(0xFF24140D)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFFFE082),
+    bankIcon: Icons.all_inclusive_rounded,
+  );
+
+  static const BankThemeConfig meezan = BankThemeConfig(
+    preset: BankThemePreset.meezan,
+    id: 'meezan',
+    name: 'Meezan Bank',
+    subtitle: 'Royal Navy & Gold',
+    primaryColor: Color(0xFF3B82F6),
+    primaryLightColor: Color(0xFF004080),
+    accentColor: Color(0xFFD4AF37),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFF001F3F), Color(0xFF003366), Color(0xFF8C7235)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFE5C158),
+    bankIcon: Icons.account_balance_rounded,
+  );
+
+  static const BankThemeConfig hbl = BankThemeConfig(
+    preset: BankThemePreset.hbl,
+    id: 'hbl',
+    name: 'HBL',
+    subtitle: 'Deep Emerald',
+    primaryColor: Color(0xFF10B981),
+    primaryLightColor: Color(0xFF008269),
+    accentColor: Color(0xFF00BFA5),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFF008269), Color(0xFF005E4C), Color(0xFF032D25)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFFFD700),
+    bankIcon: Icons.assured_workload_rounded,
+  );
+
+  static const BankThemeConfig ubl = BankThemeConfig(
+    preset: BankThemePreset.ubl,
+    id: 'ubl',
+    name: 'UBL',
+    subtitle: 'Azure Blue',
+    primaryColor: Color(0xFF3898FF),
+    primaryLightColor: Color(0xFF0055A5),
+    accentColor: Color(0xFFFFC72C),
+    cardGradient: LinearGradient(
+      colors: [Color(0xFF003E78), Color(0xFF0055A5), Color(0xFF00274D)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    chipColor: Color(0xFFFFD700),
+    bankIcon: Icons.shield_rounded,
+  );
+
+  static List<BankThemeConfig> get allBanks => [
+        apnaBatwa,
+        sadapay,
+        nayapay,
+        meezan,
+        hbl,
+        ubl,
+      ];
+
+  static BankThemeConfig getConfig(BankThemePreset preset) {
+    switch (preset) {
+      case BankThemePreset.sadapay:
+        return sadapay;
+      case BankThemePreset.nayapay:
+        return nayapay;
+      case BankThemePreset.meezan:
+        return meezan;
+      case BankThemePreset.hbl:
+        return hbl;
+      case BankThemePreset.ubl:
+        return ubl;
+      case BankThemePreset.apnaBatwa:
+        return apnaBatwa;
+    }
+  }
+
+  static BankThemePreset fromId(String? id) {
+    switch (id) {
+      case 'sadapay':
+        return BankThemePreset.sadapay;
+      case 'nayapay':
+        return BankThemePreset.nayapay;
+      case 'meezan':
+        return BankThemePreset.meezan;
+      case 'hbl':
+        return BankThemePreset.hbl;
+      case 'ubl':
+        return BankThemePreset.ubl;
+      case 'apnaBatwa':
+      case 'defaultBatwa':
+      default:
+        return BankThemePreset.apnaBatwa;
+    }
+  }
+}
+
+/// Apna Batwa unified design system — focused 2-3 color minimalist fintech palette + bank skins.
 class AppColors {
   AppColors._();
 
-  // Brand Accents
-  static const Color primaryDark = Color(0xFF3B82F6); // Crisp Electric Cobalt
-  static const Color primaryLight = Color(0xFF0057FF); // Deep Revolut Cobalt
-  static const Color primaryBlue = Color(0xFF3B82F6);
-  static const Color primaryNavy = Color(0xFF131720);
-  static const Color accentColor = Color(0xFF10D9A0); // Wise Mint Emerald
-  static const Color irisAccent = Color(0xFF8B5CF6); // Subtle Savings / Analytics Violet
-  static const Color brandGlow = Color(0x283B82F6);
+  static BankThemeConfig _activeBank = BankThemeConfig.apnaBatwa;
 
-  // Semantic Colors
-  static const Color successGreen = Color(0xFF10D9A0);
-  static const Color successGreenLight = Color(0xFF00A372);
+  static void setBankConfig(BankThemeConfig config) {
+    _activeBank = config;
+  }
+
+  static BankThemeConfig get currentBank => _activeBank;
+
+  // Brand Accents (driven by active BankThemeConfig, defaulting to 2-3 color Emerald Minimalist)
+  static Color get primaryDark => _activeBank.primaryColor;
+  static Color get primaryLight => _activeBank.primaryLightColor;
+  static Color get primaryBlue => _activeBank.primaryColor;
+  static const Color primaryNavy = Color(0xFF131720);
+  static Color get accentColor => _activeBank.accentColor;
+  static const Color irisAccent = Color(0xFF00C48C); // Unified into Emerald in 2-3 color scheme
+  static Color get brandGlow => _activeBank.primaryColor.withValues(alpha: 0.16);
+
+  // Semantic Colors (Strict 2-accent discipline: Positive Emerald + Negative Coral)
+  static const Color successGreen = Color(0xFF00C48C);
+  static const Color successGreenLight = Color(0xFF00875A);
   static const Color expenseRed = Color(0xFFFF5A65);
   static const Color expenseRedLight = Color(0xFFE12D39);
   static const Color warningAmber = Color(0xFFF5A623);
   static const Color warningAmberLight = Color(0xFFD97706);
-  static const Color infoCyan = Color(0xFF38BDF8);
+  static const Color infoCyan = Color(0xFF00C48C);
 
   // Dark Mode Surfaces (Silky Obsidian — Default)
   static const Color backgroundDark = Color(0xFF0B0E14);
@@ -42,27 +233,18 @@ class AppColors {
   static const Color textSecondaryLight = Color(0xFF5A6475);
   static const Color textMutedLight = Color(0xFF8B95A7);
 
-  // Signature Card / Hero Gradients
-  static const LinearGradient balanceGradientDark = LinearGradient(
-    colors: [Color(0xFF141B2D), Color(0xFF101827), Color(0xFF0E1D2F)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  // Card Gradients
+  static LinearGradient get balanceGradientDark => _activeBank.cardGradient;
+  static LinearGradient get balanceGradientLight => _activeBank.cardGradient;
 
-  static const LinearGradient balanceGradientLight = LinearGradient(
-    colors: [Color(0xFF0F172A), Color(0xFF162447), Color(0xFF0D2B4E)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF2563EB), Color(0xFF3B82F6)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  static LinearGradient get primaryGradient => LinearGradient(
+        colors: [_activeBank.primaryLightColor, _activeBank.primaryColor],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
 
   static const LinearGradient emeraldGradient = LinearGradient(
-    colors: [Color(0xFF059669), Color(0xFF10D9A0)],
+    colors: [Color(0xFF00875A), Color(0xFF00C48C)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -79,7 +261,8 @@ class AppColors {
   static Color textSecondary(BuildContext context) =>
       isDark(context) ? textSecondaryDark : textSecondaryLight;
   static Color textMuted(BuildContext context) => isDark(context) ? textMutedDark : textMutedLight;
-  static Color primary(BuildContext context) => isDark(context) ? primaryDark : primaryLight;
+  static Color primary(BuildContext context) =>
+      isDark(context) ? _activeBank.primaryColor : _activeBank.primaryLightColor;
   static Color positive(BuildContext context) =>
       isDark(context) ? successGreen : successGreenLight;
   static Color negative(BuildContext context) =>

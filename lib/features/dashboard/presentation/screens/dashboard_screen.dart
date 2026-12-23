@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/dashboard_settings_provider.dart';
 import '../../../../core/providers/navigation_providers.dart';
 import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/theme/colors.dart';
@@ -20,6 +21,7 @@ import '../../../income/domain/entities/income_entry.dart';
 import '../../../income/presentation/providers/income_providers.dart';
 import '../../../income/presentation/widgets/add_income_modal.dart';
 import '../../../khata/presentation/providers/khata_providers.dart';
+import '../../../more/presentation/screens/settings/dashboard_settings_screen.dart';
 import '../../../onboarding/presentation/widgets/whats_new_modal.dart';
 import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
@@ -27,6 +29,7 @@ import '../../../savings/presentation/providers/savings_providers.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
 import '../../../transactions/presentation/widgets/bank_receipt_modal.dart';
 import '../providers/dashboard_providers.dart';
+import 'virtual_card_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -118,7 +121,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ListTile(
                       leading: AppIconBadge(
                         icon: Icons.text_fields_rounded,
-                        color: AppColors.accentColor,
+                        color: AppColors.positive(ctx),
                         size: 36,
                         iconSize: 18,
                       ),
@@ -151,6 +154,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final negative = AppColors.negative(context);
     final warning = AppColors.warning(context);
 
+    final dashSettings = ref.watch(dashboardSettingsProvider);
     final currentBalanceCents = ref.watch(currentBalanceCentsProvider);
     final totalIncomeCents = ref.watch(totalIncomeCentsProvider);
     final totalExpensesCents = ref.watch(totalExpensesCentsProvider);
@@ -160,7 +164,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final recentTransactions = ref.watch(recentTransactionsProvider);
     final momTrend = ref.watch(momExpenseTrendProvider);
     final isHidden = ref.watch(isBalanceHiddenProvider);
-    final cardholderName = ref.watch(cardholderNameProvider);
 
     final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
     final isHomeTab = ref.watch(selectedMainTabProvider) == 0;
@@ -219,7 +222,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Minimal Revolut-style Top Header
+                  // 1. Minimal Top Header
                   Row(
                     children: [
                       Container(
@@ -269,6 +272,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ),
                       AppHeaderIconButton(
+                        icon: Icons.tune_rounded,
+                        tooltip: tr('settings_dashboard_title'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const DashboardSettingsScreen()),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AppHeaderIconButton(
                         icon: Icons.translate_rounded,
                         tooltip: tr('more_app_language'),
                         onTap: () => _showLanguageDialog(context, ref, lang, tr),
@@ -283,7 +295,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 28),
 
                   // 2. Hero Net Balance Block
                   Center(
@@ -342,9 +354,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 28),
 
-                  // 3. Revolut Circular Quick Actions Row
+                  // 3. Revolut Circular Quick Actions Row (including standalone My Card)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -367,212 +379,216 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                       Expanded(
                         child: AppQuickAction(
-                          icon: Icons.menu_book_rounded,
-                          label: tr('tab_khata'),
+                          icon: Icons.credit_card_rounded,
+                          label: tr('card_quick_label'),
                           color: AppColors.textPrimary(context),
-                          onTap: () => ref.read(selectedMainTabProvider.notifier).state = 2,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const VirtualCardScreen()),
+                          ),
                         ),
                       ),
                       Expanded(
-                        child: AppQuickAction(
-                          icon: Icons.pie_chart_rounded,
-                          label: tr('tab_reports'),
-                          color: AppColors.textPrimary(context),
-                          onTap: () => ref.read(selectedMainTabProvider.notifier).state = 3,
-                        ),
+                        child: dashSettings.enableKhata
+                            ? AppQuickAction(
+                                icon: Icons.menu_book_rounded,
+                                label: tr('tab_khata'),
+                                color: AppColors.textPrimary(context),
+                                onTap: () =>
+                                    ref.read(selectedMainTabProvider.notifier).state = 2,
+                              )
+                            : AppQuickAction(
+                                icon: Icons.pie_chart_rounded,
+                                label: tr('tab_reports'),
+                                color: AppColors.textPrimary(context),
+                                onTap: () =>
+                                    ref.read(selectedMainTabProvider.notifier).state = 3,
+                              ),
                       ),
                     ],
                   ),
 
                   const SizedBox(height: 26),
 
-                  // 4. Minimalist Virtual Card
-                  _buildVirtualCard(
-                    context,
-                    ref,
-                    currentBalanceCents: currentBalanceCents,
-                    cardholderName: cardholderName,
-                    isHidden: isHidden,
-                    tr: tr,
-                  ),
-
-                  const SizedBox(height: 22),
-
-                  // 5. Cash Flow & Ledger Overview Grid
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: tr('dashboard_money_in'),
-                          amount: isHidden
-                              ? 'Rs. ••••'
-                              : CurrencyFormatter.formatCents(totalIncomeCents),
-                          icon: Icons.south_west_rounded,
-                          color: positive,
-                          onTap: () {
-                            ref.read(transactionsSubTabProvider.notifier).state = 1;
-                            ref.read(selectedMainTabProvider.notifier).state = 1;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: tr('dashboard_total_expenses'),
-                          amount: isHidden
-                              ? 'Rs. ••••'
-                              : CurrencyFormatter.formatCents(totalExpensesCents),
-                          icon: Icons.north_east_rounded,
-                          color: negative,
-                          onTap: () {
-                            ref.read(transactionsSubTabProvider.notifier).state = 2;
-                            ref.read(selectedMainTabProvider.notifier).state = 1;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: tr('dashboard_you_owe'),
-                          amount: isHidden
-                              ? 'Rs. ••••'
-                              : CurrencyFormatter.formatCents(totalYouOweCents),
-                          icon: Icons.handshake_outlined,
-                          color: warning,
-                          onTap: () {
-                            ref.read(khataSubTabProvider.notifier).state = 0;
-                            ref.read(selectedMainTabProvider.notifier).state = 2;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: tr('dashboard_others_owe_you'),
-                          amount: isHidden
-                              ? 'Rs. ••••'
-                              : CurrencyFormatter.formatCents(totalOthersOweYouCents),
-                          icon: Icons.account_balance_wallet_outlined,
-                          color: positive,
-                          onTap: () {
-                            ref.read(khataSubTabProvider.notifier).state = 1;
-                            ref.read(selectedMainTabProvider.notifier).state = 2;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Active Savings Full-Width Strip
-                  AppSurfaceCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    showShadow: !isDark,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
-                    ),
-                    child: Row(
+                  // 4. Configurable Summary Cards
+                  if (dashSettings.showIncomeExpenseCards) ...[
+                    Row(
                       children: [
-                        AppIconBadge(
-                          icon: Icons.savings_outlined,
-                          color: AppColors.irisAccent,
-                          size: 42,
-                          iconSize: 20,
-                        ),
-                        const SizedBox(width: 14),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('dashboard_active_savings'),
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textSecondary(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                isHidden
-                                    ? 'Rs. ••••'
-                                    : CurrencyFormatter.formatCents(totalActiveSavingsCents),
-                                style: AppTypography.cardValue(
-                                  AppColors.textPrimary(context),
-                                  size: 18,
-                                ),
-                              ),
-                            ],
+                          child: _buildMetricTile(
+                            context,
+                            title: tr('dashboard_money_in'),
+                            amount: isHidden
+                                ? 'Rs. ••••'
+                                : CurrencyFormatter.formatCents(totalIncomeCents),
+                            icon: Icons.south_west_rounded,
+                            color: positive,
+                            onTap: () {
+                              ref.read(transactionsSubTabProvider.notifier).state = 1;
+                              ref.read(selectedMainTabProvider.notifier).state = 1;
+                            },
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppColors.textMuted(context),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildMetricTile(
+                            context,
+                            title: tr('dashboard_total_expenses'),
+                            amount: isHidden
+                                ? 'Rs. ••••'
+                                : CurrencyFormatter.formatCents(totalExpensesCents),
+                            icon: Icons.north_east_rounded,
+                            color: negative,
+                            onTap: () {
+                              ref.read(transactionsSubTabProvider.notifier).state = 2;
+                              ref.read(selectedMainTabProvider.notifier).state = 1;
+                            },
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                  ],
 
-                  const SizedBox(height: 16),
-
-                  // 6. Contextual Banners (Budget, Upcoming Recurring)
-                  _buildBudgetMiniProgress(context, ref, lang, isDark),
-                  _buildRecurringBanner(context, ref, lang, isDark),
-
-                  const SizedBox(height: 10),
-
-                  // 7. Recent Transaction Section
-                  AppSectionHeader(
-                    title: tr('dashboard_recent_transactions'),
-                    actionLabel: tr('common_show_all'),
-                    onActionTap: () => ref.read(selectedMainTabProvider.notifier).state = 1,
-                  ),
-
-                  if (recentTransactions.isEmpty)
-                    AppSurfaceCard(
-                      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
-                      showShadow: !isDark,
-                      child: AppEmptyState(
-                        icon: Icons.receipt_long_outlined,
-                        title: tr('dashboard_no_transactions'),
-                        subtitle: tr('dashboard_no_transactions_sub'),
-                      ),
-                    )
-                  else
-                    AppSurfaceCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      showShadow: !isDark,
-                      onTap: () => BankReceiptModal.show(context, recentTransactions.first),
-                      onLongPress: () {
-                        final item = recentTransactions.first;
-                        if (item.isIncome) {
-                          AddIncomeModal.show(
+                  if (dashSettings.enableKhata) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildMetricTile(
                             context,
-                            existingEntry: item.rawEntity as IncomeEntryEntity,
-                          );
-                        } else {
-                          AddExpenseModal.show(
+                            title: tr('dashboard_you_owe'),
+                            amount: isHidden
+                                ? 'Rs. ••••'
+                                : CurrencyFormatter.formatCents(totalYouOweCents),
+                            icon: Icons.handshake_outlined,
+                            color: warning,
+                            onTap: () {
+                              ref.read(khataSubTabProvider.notifier).state = 0;
+                              ref.read(selectedMainTabProvider.notifier).state = 2;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildMetricTile(
                             context,
-                            existingEntry: item.rawEntity as ExpenseEntryEntity,
-                          );
-                        }
-                      },
-                      child: _buildTransactionRow(context, recentTransactions.first, isHidden),
+                            title: tr('dashboard_others_owe_you'),
+                            amount: isHidden
+                                ? 'Rs. ••••'
+                                : CurrencyFormatter.formatCents(totalOthersOweYouCents),
+                            icon: Icons.account_balance_wallet_outlined,
+                            color: positive,
+                            onTap: () {
+                              ref.read(khataSubTabProvider.notifier).state = 1;
+                              ref.read(selectedMainTabProvider.notifier).state = 2;
+                            },
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 12),
+                  ],
 
-                  const SizedBox(height: 18),
+                  if (dashSettings.enableSavings) ...[
+                    AppSurfaceCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      showShadow: !isDark,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
+                      ),
+                      child: Row(
+                        children: [
+                          AppIconBadge(
+                            icon: Icons.savings_outlined,
+                            color: primary,
+                            size: 42,
+                            iconSize: 20,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr('dashboard_active_savings'),
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textSecondary(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  isHidden
+                                      ? 'Rs. ••••'
+                                      : CurrencyFormatter.formatCents(totalActiveSavingsCents),
+                                  style: AppTypography.cardValue(
+                                    AppColors.textPrimary(context),
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textMuted(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
-                  // 8. Financial Tip Card
-                  _buildFinancialTipBanner(context, ref, lang, isDark),
+                  // 5. Contextual Banners (Toggleable)
+                  if (dashSettings.showBudgets) _buildBudgetMiniProgress(context, ref, lang, isDark),
+                  if (dashSettings.showRecurring) _buildRecurringBanner(context, ref, lang, isDark),
+
+                  // 6. Recent Transaction Section (Toggleable)
+                  if (dashSettings.showRecentTransaction) ...[
+                    const SizedBox(height: 10),
+                    AppSectionHeader(
+                      title: tr('dashboard_recent_transactions'),
+                      actionLabel: tr('common_show_all'),
+                      onActionTap: () => ref.read(selectedMainTabProvider.notifier).state = 1,
+                    ),
+                    if (recentTransactions.isEmpty)
+                      AppSurfaceCard(
+                        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                        showShadow: !isDark,
+                        child: AppEmptyState(
+                          icon: Icons.receipt_long_outlined,
+                          title: tr('dashboard_no_transactions'),
+                          subtitle: tr('dashboard_no_transactions_sub'),
+                        ),
+                      )
+                    else
+                      AppSurfaceCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        showShadow: !isDark,
+                        onTap: () => BankReceiptModal.show(context, recentTransactions.first),
+                        onLongPress: () {
+                          final item = recentTransactions.first;
+                          if (item.isIncome) {
+                            AddIncomeModal.show(
+                              context,
+                              existingEntry: item.rawEntity as IncomeEntryEntity,
+                            );
+                          } else {
+                            AddExpenseModal.show(
+                              context,
+                              existingEntry: item.rawEntity as ExpenseEntryEntity,
+                            );
+                          }
+                        },
+                        child: _buildTransactionRow(context, recentTransactions.first, isHidden),
+                      ),
+                    const SizedBox(height: 18),
+                  ],
+
+                  // 7. Financial Tip Card (Toggleable)
+                  if (dashSettings.showFinancialTips) _buildFinancialTipBanner(context, ref, lang, isDark),
 
                   const SizedBox(height: 18),
                   Center(
@@ -591,246 +607,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildVirtualCard(
-    BuildContext context,
-    WidgetRef ref, {
-    required int currentBalanceCents,
-    required String cardholderName,
-    required bool isHidden,
-    required String Function(String) tr,
-  }) {
-    final isDark = AppColors.isDark(context);
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: isDark ? AppColors.balanceGradientDark : AppColors.balanceGradientLight,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.06),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF000000).withValues(alpha: isDark ? 0.45 : 0.16),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Subtle ambient glow
-          Positioned(
-            right: -40,
-            top: -40,
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.primaryDark.withValues(alpha: 0.28),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: -30,
-            bottom: -50,
-            child: Container(
-              width: 140,
-              height: 140,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.successGreen.withValues(alpha: 0.16),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'APNA BATWA',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.4,
-                              ),
-                            ),
-                            Text(
-                              'SMART WALLET • PKR',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.55),
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.contactless_rounded,
-                          color: Colors.white.withValues(alpha: 0.65),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          width: 34,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFE5C97B), Color(0xFFB8923E)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 18,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  width: 0.8,
-                                ),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 26),
-                Text(
-                  '••••  ••••  ••••  4921',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 15,
-                    letterSpacing: 2.6,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    FintechBounce(
-                      onTap: () => _showEditCardholderDialog(context, ref, cardholderName),
-                      scaleFactor: 0.96,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'CARD HOLDER',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.45),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.9,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                cardholderName.toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  letterSpacing: 0.9,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              Icon(
-                                Icons.edit_outlined,
-                                size: 12,
-                                color: Colors.white.withValues(alpha: 0.55),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'VALID THRU',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.45),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.9,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '12/29',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: AppTypography.tabular,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1158,42 +934,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showEditCardholderDialog(BuildContext context, WidgetRef ref, String currentName) {
-    final controller = TextEditingController(text: currentName);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit Cardholder Name'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Cardholder Name',
-            hintText: 'Enter your name',
-          ),
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(minimumSize: const Size(88, 42)),
-            onPressed: () {
-              final newName = controller.text.trim();
-              if (newName.isNotEmpty) {
-                ref.read(cardholderNameProvider.notifier).setName(newName);
-              }
-              Navigator.pop(ctx);
-            },
-            child: const Text('Save'),
           ),
         ],
       ),

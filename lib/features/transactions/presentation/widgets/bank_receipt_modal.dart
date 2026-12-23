@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/services/pdf_export_service.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
@@ -26,13 +27,13 @@ class BankReceiptModal extends ConsumerWidget {
     return 'BATWA-${item.id.toUpperCase().replaceAll('-', '').padRight(8).substring(0, 8)}';
   }
 
-  Future<void> _shareViaWhatsApp(BuildContext context) async {
+  Future<void> _shareViaWhatsApp(BuildContext context, String bankName) async {
     final dateTimeStr = DateFormatters.formatDateTime(item.date);
     final amountStr =
         '${item.isIncome ? "+" : "-"}${CurrencyFormatter.formatCents(item.amountCents)}';
 
     final text = '''
-*Apna Batwa Official Transaction Receipt*
+*$bankName Official Transaction Receipt*
 ━━━━━━━━━━━━━━━━━━━━━━
 Status: Successful
 Amount: $amountStr
@@ -45,7 +46,7 @@ Generated securely via Apna Batwa
         .trim();
 
     try {
-      await Share.share(text, subject: 'Apna Batwa Transaction Receipt');
+      await Share.share(text, subject: '$bankName Transaction Receipt');
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       if (context.mounted) {
@@ -59,6 +60,7 @@ Generated securely via Apna Batwa
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = AppColors.isDark(context);
+    final activeBank = ref.watch(activeBankConfigProvider);
     final primary = AppColors.primary(context);
     final positive = AppColors.positive(context);
     final negative = AppColors.negative(context);
@@ -103,12 +105,12 @@ Generated securely via Apna Batwa
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: primary.withValues(alpha: 0.12),
+                        gradient: activeBank.cardGradient,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
-                        Icons.receipt_long_rounded,
-                        color: primary,
+                        activeBank.bankIcon,
+                        color: Colors.white,
                         size: 18,
                       ),
                     ),
@@ -118,7 +120,7 @@ Generated securely via Apna Batwa
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Apna Batwa',
+                            activeBank.name,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -219,7 +221,7 @@ Generated securely via Apna Batwa
                               backgroundColor: const Color(0xFF1FAF54),
                               foregroundColor: Colors.white,
                             ),
-                            onPressed: () => _shareViaWhatsApp(context),
+                            onPressed: () => _shareViaWhatsApp(context, activeBank.name),
                             icon: const Icon(Icons.share_rounded, size: 18),
                             label: const Text('Share'),
                           ),
@@ -230,7 +232,7 @@ Generated securely via Apna Batwa
                             onPressed: () async {
                               await PdfExportService.instance.exportSingleTransactionReceiptPdf(
                                 item: item,
-                                bankName: 'Apna Batwa',
+                                bankName: activeBank.name,
                               );
                             },
                             icon: const Icon(Icons.download_rounded, size: 18),

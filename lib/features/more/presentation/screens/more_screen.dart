@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/dashboard_settings_provider.dart';
 import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
 import '../../../budgets/presentation/screens/budget_management_screen.dart';
+import '../../../dashboard/presentation/screens/virtual_card_screen.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
 import '../../../security/presentation/providers/security_providers.dart';
@@ -18,6 +20,7 @@ import 'backup_restore_screen.dart';
 import 'notification_settings_screen.dart';
 import 'settings/about_support_settings_screen.dart';
 import 'settings/appearance_settings_screen.dart';
+import 'settings/dashboard_settings_screen.dart';
 import 'settings/data_settings_screen.dart';
 import 'settings/finance_tools_settings_screen.dart';
 import 'settings/language_settings_screen.dart';
@@ -80,15 +83,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return [
       _SearchableSetting(
         icon: Icons.person_outline_rounded,
-        color: const Color(0xFF2563EB),
+        color: const Color(0xFF00875A),
         title: tr('settings_profile_title'),
         parent: tr('settings_title'),
         keywords: 'name profile wallet cardholder privacy currency pkr',
         onTap: () => _push(const ProfileWalletSettingsScreen()),
       ),
       _SearchableSetting(
+        icon: Icons.credit_card_rounded,
+        color: const Color(0xFF0F766E),
+        title: tr('card_screen_title'),
+        parent: tr('settings_profile_title'),
+        keywords: 'virtual debit card number 4921 skin holder',
+        onTap: () => _push(const VirtualCardScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.tune_rounded,
+        color: const Color(0xFF00875A),
+        title: tr('settings_dashboard_title'),
+        parent: tr('settings_app_group'),
+        keywords: 'dashboard toggle enable disable khata savings budgets calculation',
+        onTap: () => _push(const DashboardSettingsScreen()),
+      ),
+      _SearchableSetting(
         icon: Icons.account_balance_wallet_outlined,
-        color: const Color(0xFF2563EB),
+        color: const Color(0xFF059669),
         title: tr('more_budget_title'),
         parent: tr('more_section_financial_tools'),
         keywords: 'budget limit monthly category kharch',
@@ -96,7 +115,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.savings_outlined,
-        color: AppColors.irisAccent,
+        color: const Color(0xFF00875A),
         title: tr('more_savings_title'),
         parent: tr('more_section_financial_tools'),
         keywords: 'savings goal bachat target',
@@ -123,7 +142,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         color: const Color(0xFF334155),
         title: tr('settings_appearance_title'),
         parent: tr('settings_app_group'),
-        keywords: 'theme dark light system mode display hide balance',
+        keywords: 'theme dark light system bank skin sadapay nayapay meezan hbl ubl',
         onTap: () => _push(const AppearanceSettingsScreen()),
       ),
       _SearchableSetting(
@@ -168,7 +187,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       _SearchableSetting(
         icon: Icons.info_rounded,
-        color: const Color(0xFF2563EB),
+        color: const Color(0xFF00875A),
         title: tr('more_about_title'),
         parent: tr('settings_about_title'),
         keywords: 'about version developer info apna batwa',
@@ -179,7 +198,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         color: const Color(0xFF64748B),
         title: tr('settings_about_title'),
         parent: tr('settings_data_info_group'),
-        keywords: 'support feedback contact share whats new email',
+        keywords: 'support feedback contact share whats new email update install',
         onTap: () => _push(const AboutSupportSettingsScreen()),
       ),
     ];
@@ -191,9 +210,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final primary = AppColors.primary(context);
     final tr = ref.watch(translationsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final activeBank = ref.watch(activeBankConfigProvider);
     final lang = ref.watch(appLanguageProvider);
     final cardholderName = ref.watch(cardholderNameProvider);
     final isPinEnabled = ref.watch(securityProvider).isPinSet;
+    final dashSettings = ref.watch(dashboardSettingsProvider);
+
+    final activeModulesCount = [
+      dashSettings.enableKhata,
+      dashSettings.enableSavings,
+      dashSettings.showIncomeExpenseCards,
+      dashSettings.showBudgets,
+      dashSettings.showRecurring,
+      dashSettings.showRecentTransaction,
+      dashSettings.showFinancialTips,
+    ].where((e) => e).length;
 
     final normalizedQuery = _query.trim().toLowerCase();
     final isSearching = normalizedQuery.isNotEmpty;
@@ -211,7 +242,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
           children: [
-            // Title
             Text(
               tr('settings_title'),
               style: AppTypography.screenTitle(AppColors.textPrimary(context))
@@ -219,7 +249,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Search Bar (native mobile Settings search)
+            // Search Bar
             TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _query = val),
@@ -284,7 +314,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       .toList(),
                 ),
             ] else ...[
-              // Profile & Wallet Header Card (like Apple ID / Google Account row)
+              // Profile & Wallet Header Card
               AppSurfaceCard(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 showShadow: !isDark,
@@ -356,13 +386,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: 22),
 
-              // Group 1: Finance & Tools
+              // Group 1: Card & Financial Tools
               AppGroupLabel(tr('more_section_financial_tools')),
               SettingsGroupCard(
                 children: [
                   SettingsDrillRow(
+                    icon: Icons.credit_card_rounded,
+                    iconColor: const Color(0xFF0F766E),
+                    title: tr('card_screen_title'),
+                    subtitle: tr('card_settings_sub'),
+                    valueText: activeBank.name,
+                    onTap: () => _push(const VirtualCardScreen()),
+                  ),
+                  SettingsDrillRow(
                     icon: Icons.account_balance_wallet_rounded,
-                    iconColor: const Color(0xFF2563EB),
+                    iconColor: const Color(0xFF00875A),
                     title: tr('more_section_financial_tools'),
                     subtitle: tr('settings_finance_tools_sub'),
                     onTap: () => _push(const FinanceToolsSettingsScreen()),
@@ -372,14 +410,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: 22),
 
-              // Group 2: App Settings (drill-down categories)
+              // Group 2: App Settings (including Dashboard Modules + Bank Themes)
               AppGroupLabel(tr('settings_app_group')),
               SettingsGroupCard(
                 children: [
                   SettingsDrillRow(
+                    icon: Icons.tune_rounded,
+                    iconColor: const Color(0xFF059669),
+                    title: tr('settings_dashboard_title'),
+                    subtitle: tr('settings_dashboard_sub'),
+                    valueText: '$activeModulesCount/7',
+                    onTap: () => _push(const DashboardSettingsScreen()),
+                  ),
+                  SettingsDrillRow(
                     icon: Icons.brightness_6_rounded,
                     iconColor: const Color(0xFF334155),
                     title: tr('settings_appearance_title'),
+                    subtitle: activeBank.name,
                     valueText: _themeLabel(themeMode, tr),
                     onTap: () => _push(const AppearanceSettingsScreen()),
                   ),

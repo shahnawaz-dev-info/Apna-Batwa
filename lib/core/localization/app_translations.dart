@@ -1007,6 +1007,98 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Neeche scroll kar ke "Add to Home Screen" par tap karein',
     },
 
+    // Virtual Card Screen
+    'card_screen_title': {
+      AppLanguage.english: 'My Virtual Card',
+      AppLanguage.romanUrdu: 'Mera Virtual Card',
+    },
+    'card_quick_label': {
+      AppLanguage.english: 'My Card',
+      AppLanguage.romanUrdu: 'My Card',
+    },
+    'card_settings_sub': {
+      AppLanguage.english: 'View card, edit name & change skin',
+      AppLanguage.romanUrdu: 'Card dekhein, naam badlein aur skin chunein',
+    },
+    'card_controls_group': {
+      AppLanguage.english: 'Card Controls',
+      AppLanguage.romanUrdu: 'Card Controls',
+    },
+    'card_edit_holder': {
+      AppLanguage.english: 'Cardholder Name',
+      AppLanguage.romanUrdu: 'Cardholder Naam',
+    },
+    'settings_bank_themes_title': {
+      AppLanguage.english: 'Bank Themes (Skins)',
+      AppLanguage.romanUrdu: 'Bank Themes (Skins)',
+    },
+
+    // Dashboard & Modules Customization
+    'settings_dashboard_title': {
+      AppLanguage.english: 'Dashboard & Modules',
+      AppLanguage.romanUrdu: 'Dashboard aur Modules',
+    },
+    'settings_dashboard_sub': {
+      AppLanguage.english: 'Choose active modules & calculation rules',
+      AppLanguage.romanUrdu: 'Apni marzi ke modules aur hisaab ON/OFF karein',
+    },
+    'settings_dash_live_balance': {
+      AppLanguage.english: 'Live Calculated Balance',
+      AppLanguage.romanUrdu: 'Live Balance Hisaab',
+    },
+    'settings_dash_formula': {
+      AppLanguage.english: 'Formula',
+      AppLanguage.romanUrdu: 'Formula',
+    },
+    'settings_dash_calc_group': {
+      AppLanguage.english: 'Modules (Affect Balance Calculation)',
+      AppLanguage.romanUrdu: 'Modules (Balance Hisaab Mein Shamil)',
+    },
+    'settings_dash_khata_sub': {
+      AppLanguage.english: 'Show Khata cards on Home & include in balance',
+      AppLanguage.romanUrdu: 'Home par Khata cards aur balance hisaab mein shamil karein',
+    },
+    'settings_dash_savings_sub': {
+      AppLanguage.english: 'Show Savings card on Home & deduct from balance',
+      AppLanguage.romanUrdu: 'Home par Savings card dikhayein aur balance se alag rakhein',
+    },
+    'settings_dash_widgets_group': {
+      AppLanguage.english: 'Dashboard Cards (Display Only)',
+      AppLanguage.romanUrdu: 'Dashboard Cards (Sirf Dikhane Ke Liye)',
+    },
+    'settings_dash_income_expense': {
+      AppLanguage.english: 'Money In & Expense Cards',
+      AppLanguage.romanUrdu: 'Money In aur Expense Cards',
+    },
+    'settings_dash_income_expense_sub': {
+      AppLanguage.english: 'Display quick totals below actions row',
+      AppLanguage.romanUrdu: 'Actions ke neeche kul aamdani aur kharcha dikhayein',
+    },
+    'settings_dash_budgets_sub': {
+      AppLanguage.english: 'Show top monthly budget progress bar',
+      AppLanguage.romanUrdu: 'Mahana budget progress bar dikhayein',
+    },
+    'settings_dash_recurring_sub': {
+      AppLanguage.english: 'Show upcoming due recurring bills',
+      AppLanguage.romanUrdu: 'Aane wale recurring bills ka banner dikhayein',
+    },
+    'settings_dash_recent_sub': {
+      AppLanguage.english: 'Show latest transaction shortcut on Home',
+      AppLanguage.romanUrdu: 'Home par aakhri transaction dikhayein',
+    },
+    'settings_dash_tips_sub': {
+      AppLanguage.english: 'Show rotating student finance tips',
+      AppLanguage.romanUrdu: 'Rozana ke smart financial mashware dikhayein',
+    },
+    'settings_dash_reset': {
+      AppLanguage.english: 'Reset to Defaults',
+      AppLanguage.romanUrdu: 'Sab Default Par Wapas Karein',
+    },
+    'khata_excluded_notice': {
+      AppLanguage.english: 'Khata is excluded from Home Balance. Tap to manage in Settings.',
+      AppLanguage.romanUrdu: 'Khata abhi Home Balance mein shamil nahi hai. Settings se ON karein.',
+    },
+
     // More Screen
     'more_title': {
       AppLanguage.english: 'More Options',

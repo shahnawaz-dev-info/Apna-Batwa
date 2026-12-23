@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/dashboard_settings_provider.dart';
 import '../../../income/presentation/providers/income_providers.dart';
 import '../../../expenses/presentation/providers/expense_providers.dart';
 import '../../../income/domain/entities/income_entry.dart';
@@ -10,15 +11,40 @@ import '../../../savings/presentation/providers/savings_providers.dart';
 import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../../recurring/domain/entities/recurring_transaction.dart';
 
+int calculateNetBalanceCents({
+  required int totalIncomeCents,
+  required int totalExpensesCents,
+  required int totalYouOweCents,
+  required int totalOthersOweYouCents,
+  required int totalActiveSavingsCents,
+  required bool includeKhata,
+  required bool includeSavings,
+}) {
+  final khataDelta = includeKhata ? (totalYouOweCents - totalOthersOweYouCents) : 0;
+  final savingsDeduction = includeSavings ? totalActiveSavingsCents : 0;
+  return (totalIncomeCents - totalExpensesCents) + khataDelta - savingsDeduction;
+}
+
 final currentBalanceCentsProvider = Provider<int>((ref) {
   final totalIncome = ref.watch(totalIncomeCentsProvider);
   final totalExpenses = ref.watch(totalExpensesCentsProvider);
-  final totalYouOwe = ref.watch(totalYouOweCentsProvider);
-  final totalOthersOweYou = ref.watch(totalOthersOweYouCentsProvider);
-  final totalActiveSavings = ref.watch(totalActiveSavingsCentsProvider);
+  final settings = ref.watch(dashboardSettingsProvider);
 
-  // Current Balance = (Income - Expenses) + You Owe - Others Owe You - Active Savings Contributions
-  return (totalIncome - totalExpenses) + totalYouOwe - totalOthersOweYou - totalActiveSavings;
+  final totalYouOwe = settings.enableKhata ? ref.watch(totalYouOweCentsProvider) : 0;
+  final totalOthersOweYou =
+      settings.enableKhata ? ref.watch(totalOthersOweYouCentsProvider) : 0;
+  final totalActiveSavings =
+      settings.enableSavings ? ref.watch(totalActiveSavingsCentsProvider) : 0;
+
+  return calculateNetBalanceCents(
+    totalIncomeCents: totalIncome,
+    totalExpensesCents: totalExpenses,
+    totalYouOweCents: totalYouOwe,
+    totalOthersOweYouCents: totalOthersOweYou,
+    totalActiveSavingsCents: totalActiveSavings,
+    includeKhata: settings.enableKhata,
+    includeSavings: settings.enableSavings,
+  );
 });
 
 class CombinedTransactionItem {

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/colors.dart';
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   static const String _key = 'app_theme_mode';
 
-  /// Defaults to Dark Mode (Revolut/Wise obsidian fintech aesthetic).
+  /// Defaults to Dark Mode (Obsidian minimalist fintech aesthetic).
   ThemeModeNotifier() : super(ThemeMode.dark) {
     _loadThemeMode();
   }
@@ -52,6 +53,43 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 
 final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
   return ThemeModeNotifier();
+});
+
+class BankPresetNotifier extends StateNotifier<BankThemePreset> {
+  static const String _key = 'app_bank_preset';
+
+  BankPresetNotifier() : super(BankThemePreset.apnaBatwa) {
+    _loadPreset();
+  }
+
+  Future<void> _loadPreset() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final id = prefs.getString(_key);
+      if (id != null) {
+        state = BankThemeConfig.fromId(id);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setPreset(BankThemePreset preset) async {
+    state = preset;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final config = BankThemeConfig.getConfig(preset);
+      await prefs.setString(_key, config.id);
+    } catch (_) {}
+  }
+}
+
+final bankThemePresetProvider =
+    StateNotifierProvider<BankPresetNotifier, BankThemePreset>((ref) {
+  return BankPresetNotifier();
+});
+
+final activeBankConfigProvider = Provider<BankThemeConfig>((ref) {
+  final preset = ref.watch(bankThemePresetProvider);
+  return BankThemeConfig.getConfig(preset);
 });
 
 class CardholderNameNotifier extends StateNotifier<String> {

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/dashboard_settings_provider.dart';
 import '../../../../core/providers/navigation_providers.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
+import '../../../more/presentation/screens/settings/dashboard_settings_screen.dart';
 import '../../domain/entities/borrowed_record.dart';
 import '../providers/khata_providers.dart';
 import '../widgets/add_borrowed_lent_modal.dart';
@@ -116,6 +118,45 @@ class _KhataScreenState extends ConsumerState<KhataScreen>
             ),
 
             const SizedBox(height: 8),
+
+            if (!ref.watch(dashboardSettingsProvider).enableKhata)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                child: AppSurfaceCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  color: AppColors.warning(context).withValues(alpha: 0.12),
+                  borderColor: AppColors.warning(context).withValues(alpha: 0.25),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DashboardSettingsScreen()),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 17,
+                        color: AppColors.warning(context),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          tr('khata_excluded_notice'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary(context),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.warning(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
             Expanded(
               child: TabBarView(
