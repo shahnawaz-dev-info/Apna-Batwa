@@ -35,7 +35,9 @@ class _AboutSupportSettingsScreenState
   Future<void> _loadVersion() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      if (mounted) setState(() => _version = info.version);
+      if (mounted && info.version.trim().isNotEmpty) {
+        setState(() => _version = info.version.trim());
+      }
     } catch (_) {}
   }
 
@@ -172,7 +174,7 @@ class _AboutSupportSettingsScreenState
               SettingsDrillRow(
                 icon: Icons.auto_awesome_rounded,
                 iconColor: AppColors.irisAccent,
-                title: tr('whats_new_title'),
+                title: '${tr('whats_new_title').trim()} $_version',
                 subtitle: tr('settings_whats_new_sub'),
                 onTap: () => WhatsNewModal.show(
                   context,

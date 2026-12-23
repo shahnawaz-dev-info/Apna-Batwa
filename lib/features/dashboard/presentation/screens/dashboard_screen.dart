@@ -52,7 +52,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       if (!hasSeenOnboarding) return;
 
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
+      final currentVersion = packageInfo.version.trim().isNotEmpty
+          ? packageInfo.version.trim()
+          : '1.2.0';
       final lastSeenVersion = prefs.getString('last_seen_version');
 
       if (lastSeenVersion == null || lastSeenVersion != currentVersion) {

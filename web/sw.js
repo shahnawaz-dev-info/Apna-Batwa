@@ -5,21 +5,36 @@ const SHELL_PRECACHE = [
   './',
   'index.html',
   'manifest.json',
+  'version.json',
   'favicon.png',
   'icons/Icon-192.png',
   'icons/Icon-512.png',
 ];
 
+const ASSET_PRECACHE = [
+  'sql-wasm.js',
+  'sql-wasm.wasm',
+];
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(SHELL_CACHE).then(async (cache) => {
-      for (const url of SHELL_PRECACHE) {
-        try {
-          await cache.add(new Request(url, { cache: 'reload' }));
-        } catch (_) {}
-      }
-    })
+    Promise.all([
+      caches.open(SHELL_CACHE).then(async (cache) => {
+        for (const url of SHELL_PRECACHE) {
+          try {
+            await cache.add(new Request(url, { cache: 'reload' }));
+          } catch (_) {}
+        }
+      }),
+      caches.open(ASSET_CACHE).then(async (cache) => {
+        for (const url of ASSET_PRECACHE) {
+          try {
+            await cache.add(new Request(url, { cache: 'reload' }));
+          } catch (_) {}
+        }
+      }),
+    ])
   );
 });
 
@@ -75,8 +90,10 @@ async function networkFirstWithTimeout(request, cacheName, timeoutMs) {
     clearTimeout(timer);
     if (response && response.ok) {
       cache.put(request, response.clone());
+      return response;
     }
-    return response;
+    const cached = await cache.match(request, { ignoreSearch: true });
+    return cached || response;
   } catch (_) {
     clearTimeout(timer);
     const cached = await cache.match(request, { ignoreSearch: true });

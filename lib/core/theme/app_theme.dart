@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'colors.dart';
@@ -95,7 +96,7 @@ class AppTheme {
       primaryColor: primary,
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: kIsWeb ? InkRipple.splashFactory : InkSparkle.splashFactory,
       textTheme: textTheme,
       colorScheme: ColorScheme(
         brightness: brightness,
