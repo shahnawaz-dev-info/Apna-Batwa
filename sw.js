@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apna-batwa-shell-v2';
-const ASSET_CACHE = 'apna-batwa-assets-v2';
+const SHELL_CACHE = 'apna-batwa-shell-v4';
+const ASSET_CACHE = 'apna-batwa-assets-v4';
 
 const SHELL_PRECACHE = [
   './',
