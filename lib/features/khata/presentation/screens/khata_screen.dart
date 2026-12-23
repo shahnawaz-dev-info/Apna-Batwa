@@ -4,6 +4,8 @@ import '../../../../core/localization/app_translations.dart';
 import '../../../../core/providers/navigation_providers.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/design_system.dart';
+import '../../../../core/widgets/fintech_bouncing_widget.dart';
 import '../../domain/entities/borrowed_record.dart';
 import '../providers/khata_providers.dart';
 import '../widgets/add_borrowed_lent_modal.dart';
@@ -30,10 +32,10 @@ class _KhataScreenState extends ConsumerState<KhataScreen>
       initialIndex: ref.read(khataSubTabProvider),
     );
     _tabController.addListener(() {
-      setState(() {});
       if (!_tabController.indexIsChanging) {
         ref.read(khataSubTabProvider.notifier).state = _tabController.index;
       }
+      if (mounted) setState(() {});
     });
   }
 
@@ -51,56 +53,140 @@ class _KhataScreenState extends ConsumerState<KhataScreen>
       }
     });
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppColors.isDark(context);
     final isBorrowedTab = _tabController.index == 0;
     final tr = ref.watch(translationsProvider);
+    final accent = isBorrowedTab ? AppColors.warning(context) : AppColors.primary(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('khata_title')),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.people_alt_outlined),
-            tooltip: tr('khata_manage_people'),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ManagePersonsScreen()),
-              );
-            },
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: isBorrowedTab ? AppColors.warningAmber : AppColors.primaryBlue,
-          labelColor: isBorrowedTab ? AppColors.warningAmber : AppColors.primaryBlue,
-          unselectedLabelColor:
-              isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-          tabs: [
-            Tab(text: tr('khata_tab_borrowed')),
-            Tab(text: tr('khata_tab_lent')),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Clean Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tr('khata_title'),
+                      style: AppTypography.screenTitle(AppColors.textPrimary(context)),
+                    ),
+                  ),
+                  AppHeaderIconButton(
+                    icon: Icons.people_outline_rounded,
+                    tooltip: tr('khata_manage_people'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ManagePersonsScreen()),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Segmented Pill Switcher
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.elevated(context),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  border: Border.all(
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.borderLight,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    _KhataSegment(
+                      label: tr('khata_tab_borrowed'),
+                      selected: isBorrowedTab,
+                      onTap: () => _tabController.animateTo(0),
+                    ),
+                    _KhataSegment(
+                      label: tr('khata_tab_lent'),
+                      selected: !isBorrowedTab,
+                      onTap: () => _tabController.animateTo(1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _BorrowedTab(isDark: isDark),
+                  _LentTab(isDark: isDark),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _BorrowedTab(isDark: isDark),
-          _LentTab(isDark: isDark),
-        ],
-      ),
-      floatingActionButton: SizedBox(
-        width: 140,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 78),
         child: FloatingActionButton.extended(
-          backgroundColor: isBorrowedTab ? AppColors.warningAmber : AppColors.primaryBlue,
+          backgroundColor: accent,
           foregroundColor: Colors.white,
-          onPressed: () {
-            AddBorrowedLentModal.show(context, isBorrowed: isBorrowedTab);
-          },
-          icon: const Icon(Icons.add),
+          onPressed: () => AddBorrowedLentModal.show(context, isBorrowed: isBorrowedTab),
+          icon: const Icon(Icons.add_rounded, size: 20),
           label: Text(
             isBorrowedTab ? tr('khata_btn_borrowed') : tr('khata_btn_lent'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KhataSegment extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _KhataSegment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return Expanded(
+      child: FintechBounce(
+        onTap: onTap,
+        scaleFactor: 0.96,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? (isDark ? AppColors.cardDark : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            boxShadow: selected && !isDark ? AppColors.softShadow(context) : null,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected
+                  ? AppColors.textPrimary(context)
+                  : AppColors.textSecondary(context),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),
@@ -116,15 +202,17 @@ class _BorrowedTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final borrowedAsync = ref.watch(watchAllBorrowedRecordsProvider);
     final tr = ref.watch(translationsProvider);
+    final warning = AppColors.warning(context);
+    final negative = AppColors.negative(context);
 
     return borrowedAsync.when(
       data: (records) {
         if (records.isEmpty) {
-          return _buildEmptyState(
-            isDark,
+          return AppEmptyState(
+            icon: Icons.handshake_outlined,
+            accentColor: warning,
             title: tr('khata_empty_borrowed_title'),
             subtitle: tr('khata_empty_borrowed_sub'),
-            icon: Icons.handshake_outlined,
           );
         }
 
@@ -133,57 +221,40 @@ class _BorrowedTab extends ConsumerWidget {
             .fold<int>(0, (sum, r) => sum + r.remainingCents);
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 160),
           children: [
-            // Summary Banner
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.cardDark : AppColors.cardLight,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                ),
-              ),
+            AppSurfaceCard(
+              padding: const EdgeInsets.all(20),
+              showShadow: !isDark,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('khata_total_you_owe'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('khata_total_you_owe').toUpperCase(),
+                          style: AppTypography.microLabel(AppColors.textSecondary(context)),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        CurrencyFormatter.formatCents(totalRemaining),
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.expenseRed,
+                        const SizedBox(height: 6),
+                        Text(
+                          CurrencyFormatter.formatCents(totalRemaining),
+                          style: AppTypography.heroBalance(negative).copyWith(fontSize: 28),
                         ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.warningAmber.withOpacity(0.12),
-                      shape: BoxShape.circle,
+                      ],
                     ),
-                    child: const Icon(Icons.arrow_downward, color: AppColors.warningAmber),
+                  ),
+                  AppIconBadge(
+                    icon: Icons.south_west_rounded,
+                    color: warning,
+                    size: 46,
+                    iconSize: 22,
+                    circle: true,
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Record Cards List
             ...records.map((r) => _buildRecordCard(context, ref, r, true, isDark)),
           ],
         );
@@ -202,15 +273,17 @@ class _LentTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lentAsync = ref.watch(watchAllLentRecordsProvider);
     final tr = ref.watch(translationsProvider);
+    final primary = AppColors.primary(context);
+    final positive = AppColors.positive(context);
 
     return lentAsync.when(
       data: (records) {
         if (records.isEmpty) {
-          return _buildEmptyState(
-            isDark,
+          return AppEmptyState(
+            icon: Icons.savings_outlined,
+            accentColor: primary,
             title: tr('khata_empty_lent_title'),
             subtitle: tr('khata_empty_lent_sub'),
-            icon: Icons.savings_outlined,
           );
         }
 
@@ -219,57 +292,40 @@ class _LentTab extends ConsumerWidget {
             .fold<int>(0, (sum, r) => sum + r.remainingCents);
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 160),
           children: [
-            // Summary Banner
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.cardDark : AppColors.cardLight,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                ),
-              ),
+            AppSurfaceCard(
+              padding: const EdgeInsets.all(20),
+              showShadow: !isDark,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('khata_total_others_owe'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('khata_total_others_owe').toUpperCase(),
+                          style: AppTypography.microLabel(AppColors.textSecondary(context)),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        CurrencyFormatter.formatCents(totalRemaining),
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.successGreen,
+                        const SizedBox(height: 6),
+                        Text(
+                          CurrencyFormatter.formatCents(totalRemaining),
+                          style: AppTypography.heroBalance(positive).copyWith(fontSize: 28),
                         ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withOpacity(0.12),
-                      shape: BoxShape.circle,
+                      ],
                     ),
-                    child: Icon(Icons.arrow_upward, color: AppColors.primaryBlue),
+                  ),
+                  AppIconBadge(
+                    icon: Icons.north_east_rounded,
+                    color: positive,
+                    size: 46,
+                    iconSize: 22,
+                    circle: true,
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Record Cards List
             ...records.map((r) => _buildRecordCard(context, ref, r, false, isDark)),
           ],
         );
@@ -280,7 +336,13 @@ class _LentTab extends ConsumerWidget {
   }
 }
 
-Widget _buildRecordCard(BuildContext context, WidgetRef ref, dynamic record, bool isBorrowed, bool isDark) {
+Widget _buildRecordCard(
+  BuildContext context,
+  WidgetRef ref,
+  dynamic record,
+  bool isBorrowed,
+  bool isDark,
+) {
   final tr = ref.watch(translationsProvider);
   final String personName = record.personName;
   final int totalCents = record.totalAmountCents;
@@ -289,161 +351,140 @@ Widget _buildRecordCard(BuildContext context, WidgetRef ref, dynamic record, boo
   final DebtStatus status = record.status;
   final DateTime date = record.date;
 
-  final statusColor = (remainingCents <= 0 || status == DebtStatus.fullyPaid)
-      ? AppColors.successGreen
-      : (status == DebtStatus.partiallyPaid ? AppColors.primaryBlue : AppColors.warningAmber);
-
-  final statusLabel = (remainingCents <= 0 || status == DebtStatus.fullyPaid)
+  final isPaid = remainingCents <= 0 || status == DebtStatus.fullyPaid;
+  final statusColor = isPaid
+      ? AppColors.positive(context)
+      : (status == DebtStatus.partiallyPaid
+          ? AppColors.primary(context)
+          : AppColors.warning(context));
+  final statusLabel = isPaid
       ? tr('khata_status_fully_paid')
-      : (status == DebtStatus.partiallyPaid ? tr('khata_status_partially_paid') : tr('khata_status_pending'));
+      : (status == DebtStatus.partiallyPaid
+          ? tr('khata_status_partially_paid')
+          : tr('khata_status_pending'));
 
-  return Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      color: isDark ? AppColors.cardDark : AppColors.cardLight,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(
-        color: isDark ? AppColors.borderDark : AppColors.borderLight,
-      ),
-    ),
-    child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      leading: CircleAvatar(
-        backgroundColor: (isBorrowed ? AppColors.warningAmber : AppColors.primaryBlue).withOpacity(0.12),
-        child: Text(
-          personName.isNotEmpty ? personName[0].toUpperCase() : '?',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: isBorrowed ? AppColors.warningAmber : AppColors.primaryBlue,
-          ),
+  final avatarColor = isBorrowed ? AppColors.warning(context) : AppColors.primary(context);
+  final progress = totalCents > 0 ? (paidCents / totalCents).clamp(0.0, 1.0) : 0.0;
+
+  return AppSurfaceCard(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(15),
+    showShadow: !isDark,
+    onTap: () => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => KhataDetailScreen(
+          recordType: isBorrowed ? 'borrowed' : 'lent',
+          recordId: record.id,
         ),
       ),
-      title: Text(
-        personName,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    ),
+    child: Column(
+      children: [
+        Row(
           children: [
-            Row(
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: avatarColor.withValues(alpha: isDark ? 0.16 : 0.12),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                personName.isNotEmpty ? personName[0].toUpperCase() : '?',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: avatarColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    personName,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.5,
+                      letterSpacing: -0.2,
+                      color: AppColors.textPrimary(context),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: AppStatusPill(label: statusLabel, color: statusColor),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        DateFormatters.formatDate(date),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.textMuted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: statusColor),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                    ),
+                Text(
+                  CurrencyFormatter.formatCents(remainingCents),
+                  style: AppTypography.money(
+                    isBorrowed ? AppColors.negative(context) : AppColors.positive(context),
+                    size: 15,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(height: 2),
                 Text(
-                  DateFormatters.formatDate(date),
+                  tr('khata_remaining'),
                   style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                    fontSize: 10.5,
+                    color: AppColors.textMuted(context),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              '${tr('khata_total')}: ${CurrencyFormatter.formatCents(totalCents)}',
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-              ),
-            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        AppProgressBar(progress: progress, color: statusColor, height: 5),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
             Text(
               '${tr('khata_paid')}: ${CurrencyFormatter.formatCents(paidCents)}',
               style: TextStyle(
-                fontSize: 12,
-                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary(context),
+                fontFeatures: AppTypography.tabular,
+              ),
+            ),
+            Text(
+              '${tr('khata_total')}: ${CurrencyFormatter.formatCents(totalCents)}',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary(context),
+                fontFeatures: AppTypography.tabular,
               ),
             ),
           ],
         ),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            CurrencyFormatter.formatCents(remainingCents),
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: isBorrowed ? AppColors.expenseRed : AppColors.successGreen,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            tr('khata_remaining'),
-            style: const TextStyle(fontSize: 10, color: AppColors.textSecondaryLight),
-          ),
-        ],
-      ),
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => KhataDetailScreen(
-              recordType: isBorrowed ? 'borrowed' : 'lent',
-              recordId: record.id,
-            ),
-          ),
-        );
-      },
-    ),
-  );
-}
-
-Widget _buildEmptyState(
-  bool isDark, {
-  required String title,
-  required String subtitle,
-  required IconData icon,
-}) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 64,
-            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-            ),
-          ),
-        ],
-      ),
+      ],
     ),
   );
 }

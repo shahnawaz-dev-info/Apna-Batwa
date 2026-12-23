@@ -7,16 +7,18 @@ import '../../../../core/services/csv_export_service.dart';
 import '../../../../core/services/pdf_export_service.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../income/domain/entities/income_entry.dart';
-import '../../../income/presentation/providers/income_providers.dart';
-import '../../../income/presentation/widgets/add_income_modal.dart';
+import '../../../../core/widgets/design_system.dart';
+import '../../../../core/widgets/fintech_bouncing_widget.dart';
+import '../../../dashboard/presentation/providers/dashboard_providers.dart';
 import '../../../expenses/domain/entities/expense_entry.dart';
 import '../../../expenses/presentation/providers/expense_providers.dart';
 import '../../../expenses/presentation/widgets/add_expense_modal.dart';
+import '../../../income/domain/entities/income_entry.dart';
+import '../../../income/presentation/providers/income_providers.dart';
+import '../../../income/presentation/widgets/add_income_modal.dart';
 import '../providers/transaction_filter_providers.dart';
-import '../widgets/transaction_filter_modal.dart';
 import '../widgets/bank_receipt_modal.dart';
-import '../../../dashboard/presentation/providers/dashboard_providers.dart';
+import '../widgets/transaction_filter_modal.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -40,6 +42,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         ref.read(transactionsSubTabProvider.notifier).state = _tabController.index;
+        setState(() {});
       }
     });
   }
@@ -55,176 +58,285 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
     ref.listen<int>(transactionsSubTabProvider, (prev, next) {
       if (_tabController.index != next) {
         _tabController.animateTo(next);
+        setState(() {});
       }
     });
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppColors.isDark(context);
+    final primary = AppColors.primary(context);
     final tr = ref.watch(translationsProvider);
     final filterState = ref.watch(transactionFilterProvider);
     final filterNotifier = ref.read(transactionFilterProvider.notifier);
     final filteredTransactions = ref.watch(filteredTransactionsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('transactions_title')),
-        actions: [
-          IconButton(
-            icon: Badge(
-              isLabelVisible: filterState.hasActiveFilters,
-              child: const Icon(Icons.filter_list),
-            ),
-            onPressed: () => TransactionFilterModal.show(context),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.ios_share_rounded),
-            tooltip: tr('transactions_export_tooltip'),
-            onSelected: (value) async {
-              final list = filteredTransactions;
-              if (value == 'pdf') {
-                await PdfExportService.instance.exportTransactionsPdf(
-                  transactions: list,
-                  title: 'Filtered List',
-                );
-              } else if (value == 'csv') {
-                await CsvExportService.instance.exportTransactionsCsv(
-                  transactions: list,
-                );
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'pdf',
-                child: Row(
-                  children: [
-                    const Icon(Icons.picture_as_pdf_outlined, color: AppColors.expenseRed),
-                    const SizedBox(width: 10),
-                    Text(tr('transactions_export_pdf')),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'csv',
-                child: Row(
-                  children: [
-                    const Icon(Icons.table_chart_outlined, color: AppColors.successGreen),
-                    const SizedBox(width: 10),
-                    Text(tr('transactions_export_csv')),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.primaryBlue,
-          labelColor: AppColors.primaryBlue,
-          unselectedLabelColor:
-              isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-          tabs: [
-            Tab(text: tr('transactions_tab_all')),
-            Tab(text: tr('transactions_tab_income')),
-            Tab(text: tr('transactions_tab_expenses')),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          // Live Search Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              onChanged: (val) => filterNotifier.setSearchQuery(val),
-              decoration: InputDecoration(
-                hintText: tr('transactions_search_hint'),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: filterState.searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => filterNotifier.setSearchQuery(''),
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-
-          // Applied Filter Chips Bar
-          if (filterState.hasActiveFilters)
-            Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ListView(
-                scrollDirection: Axis.horizontal,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Clean Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+              child: Row(
                 children: [
-                  ActionChip(
-                    label: Text(tr('transactions_clear_all'), style: const TextStyle(color: AppColors.expenseRed, fontWeight: FontWeight.bold)),
-                    onPressed: () => filterNotifier.clearAll(),
-                    avatar: const Icon(Icons.close, size: 16, color: AppColors.expenseRed),
-                    backgroundColor: AppColors.expenseRed.withOpacity(0.1),
+                  Expanded(
+                    child: Text(
+                      tr('transactions_title'),
+                      style: AppTypography.screenTitle(AppColors.textPrimary(context)),
+                    ),
                   ),
-                  const SizedBox(width: 6),
-                  if (filterState.typeFilter != 'all')
-                    Chip(
-                      label: Text('Type: ${filterState.typeFilter.toUpperCase()}'),
-                      onDeleted: () => filterNotifier.setTypeFilter('all'),
-                    ),
-                  for (final cat in filterState.selectedCategories) ...[
-                    const SizedBox(width: 6),
-                    Chip(
-                      label: Text('${tr('transactions_filter_category')}: ${AppTranslations.translateCategory(cat, ref.watch(appLanguageProvider))}'),
-                      onDeleted: () => filterNotifier.toggleCategory(cat),
-                    ),
-                  ],
-                  if (filterState.dateRange != null) ...[
-                    const SizedBox(width: 6),
-                    Chip(
-                      label: Text(
-                        'Date: ${DateFormatters.formatShortDate(filterState.dateRange!.start)} - ${DateFormatters.formatShortDate(filterState.dateRange!.end)}',
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      AppHeaderIconButton(
+                        icon: Icons.tune_rounded,
+                        tooltip: 'Filter',
+                        iconColor: filterState.hasActiveFilters
+                            ? primary
+                            : AppColors.textPrimary(context),
+                        onTap: () => TransactionFilterModal.show(context),
                       ),
-                      onDeleted: () => filterNotifier.setDateRange(null),
+                      if (filterState.hasActiveFilters)
+                        Positioned(
+                          right: 1,
+                          top: 1,
+                          child: Container(
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.bg(context), width: 1.5),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 8),
+                  PopupMenuButton<String>(
+                    tooltip: tr('transactions_export_tooltip'),
+                    color: AppColors.card(context),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                      side: BorderSide(color: AppColors.border(context)),
                     ),
-                  ],
-                  if (filterState.minAmountCents != null || filterState.maxAmountCents != null) ...[
-                    const SizedBox(width: 6),
-                    Chip(
-                      label: Text(
-                        'Amount: ${filterState.minAmountCents != null ? CurrencyFormatter.formatCents(filterState.minAmountCents!) : '0'} - ${filterState.maxAmountCents != null ? CurrencyFormatter.formatCents(filterState.maxAmountCents!) : '∞'}',
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppColors.card(context),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.07)
+                              : AppColors.borderLight,
+                        ),
                       ),
-                      onDeleted: () => filterNotifier.setAmountRange(null, null),
+                      child: Icon(
+                        Icons.ios_share_rounded,
+                        size: 18,
+                        color: AppColors.textPrimary(context),
+                      ),
                     ),
-                  ],
+                    onSelected: (value) async {
+                      final list = filteredTransactions;
+                      if (value == 'pdf') {
+                        await PdfExportService.instance.exportTransactionsPdf(
+                          transactions: list,
+                          title: 'Filtered List',
+                        );
+                      } else if (value == 'csv') {
+                        await CsvExportService.instance.exportTransactionsCsv(
+                          transactions: list,
+                        );
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'pdf',
+                        child: Row(
+                          children: [
+                            Icon(Icons.picture_as_pdf_outlined, color: AppColors.negative(context), size: 20),
+                            const SizedBox(width: 10),
+                            Text(tr('transactions_export_pdf')),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'csv',
+                        child: Row(
+                          children: [
+                            Icon(Icons.table_chart_outlined, color: AppColors.positive(context), size: 20),
+                            const SizedBox(width: 10),
+                            Text(tr('transactions_export_csv')),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
 
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _AllTransactionsTab(isDark: isDark),
-                _IncomeTransactionsTab(isDark: isDark),
-                _ExpenseTransactionsTab(isDark: isDark),
-              ],
+            // Segmented Pill Switcher
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.elevated(context),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  border: Border.all(
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.borderLight,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    _SegmentPill(
+                      label: tr('transactions_tab_all'),
+                      selected: _tabController.index == 0,
+                      onTap: () => _tabController.animateTo(0),
+                    ),
+                    _SegmentPill(
+                      label: tr('transactions_tab_income'),
+                      selected: _tabController.index == 1,
+                      onTap: () => _tabController.animateTo(1),
+                    ),
+                    _SegmentPill(
+                      label: tr('transactions_tab_expenses'),
+                      selected: _tabController.index == 2,
+                      onTap: () => _tabController.animateTo(2),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+
+            // Search Field
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              child: TextField(
+                onChanged: (val) => filterNotifier.setSearchQuery(val),
+                style: TextStyle(fontSize: 14, color: AppColors.textPrimary(context)),
+                decoration: InputDecoration(
+                  hintText: tr('transactions_search_hint'),
+                  prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted(context)),
+                  suffixIcon: filterState.searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () => filterNotifier.setSearchQuery(''),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: AppColors.card(context),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    borderSide: BorderSide(color: AppColors.border(context)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    borderSide: BorderSide(color: AppColors.border(context)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    borderSide: BorderSide(color: primary, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+
+            // Applied Filter Chips
+            if (filterState.hasActiveFilters)
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    ActionChip(
+                      label: Text(
+                        tr('transactions_clear_all'),
+                        style: TextStyle(
+                          color: AppColors.negative(context),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                      onPressed: () => filterNotifier.clearAll(),
+                      avatar: Icon(Icons.close_rounded, size: 14, color: AppColors.negative(context)),
+                      backgroundColor: AppColors.negative(context).withValues(alpha: 0.12),
+                      side: BorderSide.none,
+                    ),
+                    const SizedBox(width: 6),
+                    if (filterState.typeFilter != 'all')
+                      Chip(
+                        label: Text('Type: ${filterState.typeFilter.toUpperCase()}'),
+                        onDeleted: () => filterNotifier.setTypeFilter('all'),
+                      ),
+                    for (final cat in filterState.selectedCategories) ...[
+                      const SizedBox(width: 6),
+                      Chip(
+                        label: Text(
+                          '${tr('transactions_filter_category')}: ${AppTranslations.translateCategory(cat, ref.watch(appLanguageProvider))}',
+                        ),
+                        onDeleted: () => filterNotifier.toggleCategory(cat),
+                      ),
+                    ],
+                    if (filterState.dateRange != null) ...[
+                      const SizedBox(width: 6),
+                      Chip(
+                        label: Text(
+                          '${DateFormatters.formatShortDate(filterState.dateRange!.start)} – ${DateFormatters.formatShortDate(filterState.dateRange!.end)}',
+                        ),
+                        onDeleted: () => filterNotifier.setDateRange(null),
+                      ),
+                    ],
+                    if (filterState.minAmountCents != null || filterState.maxAmountCents != null) ...[
+                      const SizedBox(width: 6),
+                      Chip(
+                        label: Text(
+                          '${filterState.minAmountCents != null ? CurrencyFormatter.formatCents(filterState.minAmountCents!) : '0'} – ${filterState.maxAmountCents != null ? CurrencyFormatter.formatCents(filterState.maxAmountCents!) : '∞'}',
+                        ),
+                        onDeleted: () => filterNotifier.setAmountRange(null, null),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _AllTransactionsTab(isDark: isDark),
+                  _IncomeTransactionsTab(isDark: isDark),
+                  _ExpenseTransactionsTab(isDark: isDark),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          if (_tabController.index == 1) {
-            AddIncomeModal.show(context);
-          } else if (_tabController.index == 2) {
-            AddExpenseModal.show(context);
-          } else {
-            _showAddChoiceDialog(context, tr);
-          }
-        },
-        icon: const Icon(Icons.add),
-        label: Text(tr('transactions_add_entry'), style: const TextStyle(fontWeight: FontWeight.bold)),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 78),
+        child: FloatingActionButton.extended(
+          onPressed: () {
+            if (_tabController.index == 1) {
+              AddIncomeModal.show(context);
+            } else if (_tabController.index == 2) {
+              AddExpenseModal.show(context);
+            } else {
+              _showAddChoiceDialog(context, tr);
+            }
+          },
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: Text(
+            tr('transactions_add_entry'),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
       ),
     );
   }
@@ -232,57 +344,111 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
   void _showAddChoiceDialog(BuildContext context, String Function(String) tr) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(20),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                tr('transactions_choose_type'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              AppModalHeader(
+                title: tr('transactions_choose_type'),
+                icon: Icons.add_circle_outline_rounded,
+                iconColor: AppColors.primary(ctx),
               ),
               const SizedBox(height: 16),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.successGreen.withOpacity(0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.arrow_downward, color: AppColors.successGreen),
+              AppSurfaceCard(
+                padding: EdgeInsets.zero,
+                elevated: true,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: AppIconBadge(
+                        icon: Icons.south_west_rounded,
+                        color: AppColors.positive(ctx),
+                        size: 40,
+                        iconSize: 19,
+                        circle: true,
+                      ),
+                      title: Text(tr('transactions_add_income_title')),
+                      subtitle: Text(tr('transactions_add_income_sub')),
+                      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted(ctx)),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        AddIncomeModal.show(context);
+                      },
+                    ),
+                    const Divider(indent: 68, endIndent: 16),
+                    ListTile(
+                      leading: AppIconBadge(
+                        icon: Icons.north_east_rounded,
+                        color: AppColors.negative(ctx),
+                        size: 40,
+                        iconSize: 19,
+                        circle: true,
+                      ),
+                      title: Text(tr('transactions_add_expense_title')),
+                      subtitle: Text(tr('transactions_add_expense_sub')),
+                      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted(ctx)),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        AddExpenseModal.show(context);
+                      },
+                    ),
+                  ],
                 ),
-                title: Text(tr('transactions_add_income_title'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(tr('transactions_add_income_sub')),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  AddIncomeModal.show(context);
-                },
-              ),
-              const Divider(),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.expenseRed.withOpacity(0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.arrow_upward, color: AppColors.expenseRed),
-                ),
-                title: Text(tr('transactions_add_expense_title'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(tr('transactions_add_expense_sub')),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  AddExpenseModal.show(context);
-                },
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _SegmentPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SegmentPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return Expanded(
+      child: FintechBounce(
+        onTap: onTap,
+        scaleFactor: 0.96,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: selected
+                ? (isDark ? AppColors.cardDark : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            boxShadow: selected && !isDark ? AppColors.softShadow(context) : null,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected
+                  ? AppColors.textPrimary(context)
+                  : AppColors.textSecondary(context),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -297,85 +463,97 @@ class _AllTransactionsTab extends ConsumerWidget {
     final tr = ref.watch(translationsProvider);
 
     if (recentTransactions.isEmpty) {
-      return _buildEmptyState(
-        isDark,
+      return AppEmptyState(
+        icon: Icons.receipt_long_outlined,
         title: tr('transactions_empty_all_title'),
         subtitle: tr('transactions_empty_all_sub'),
       );
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 160),
       itemCount: recentTransactions.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = recentTransactions[index];
-        return Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.cardDark : AppColors.cardLight,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight,
-            ),
-          ),
-          child: ListTile(
-            onTap: () => BankReceiptModal.show(context, item),
-            leading: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: (item.isIncome ? AppColors.successGreen : AppColors.expenseRed)
-                    .withOpacity(0.1),
-                shape: BoxShape.circle,
+        final color = item.isIncome ? AppColors.positive(context) : AppColors.negative(context);
+        return AppSurfaceCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          showShadow: !isDark,
+          onTap: () => BankReceiptModal.show(context, item),
+          onLongPress: () {
+            if (item.isIncome) {
+              AddIncomeModal.show(context, existingEntry: item.rawEntity as IncomeEntryEntity);
+            } else {
+              AddExpenseModal.show(context, existingEntry: item.rawEntity as ExpenseEntryEntity);
+            }
+          },
+          child: Row(
+            children: [
+              AppIconBadge(
+                icon: item.isIncome ? Icons.south_west_rounded : Icons.north_east_rounded,
+                color: color,
+                size: 42,
+                iconSize: 19,
+                circle: true,
               ),
-              child: Icon(
-                item.isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                color: item.isIncome ? AppColors.successGreen : AppColors.expenseRed,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                        color: AppColors.textPrimary(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${DateFormatters.formatDateTime(item.date)}${item.subtitle != null && item.subtitle!.isNotEmpty ? " · ${item.subtitle}" : ""}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            title: Text(
-              item.title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-            ),
-            subtitle: Text(
-              '${DateFormatters.formatDateTime(item.date)}${item.subtitle != null ? " • ${item.subtitle}" : ""}',
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-              ),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${item.isIncome ? "+" : "-"}${CurrencyFormatter.formatCents(item.amountCents)}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: item.isIncome ? AppColors.successGreen : AppColors.expenseRed,
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${item.isIncome ? "+" : "−"}${CurrencyFormatter.formatCents(item.amountCents)}',
+                    style: AppTypography.money(color, size: 14),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.expenseRed, size: 20),
-                  onPressed: () async {
-                    final confirmed = await _confirmDeleteDialog(context, tr);
-                    if (confirmed == true) {
-                      if (item.isIncome) {
-                        await ref.read(incomeRepositoryProvider).deleteIncome(item.id);
-                      } else {
-                        await ref.read(expenseRepositoryProvider).deleteExpense(item.id);
+                  const SizedBox(height: 2),
+                  GestureDetector(
+                    onTap: () async {
+                      final confirmed = await _confirmDeleteDialog(context, tr);
+                      if (confirmed == true) {
+                        if (item.isIncome) {
+                          await ref.read(incomeRepositoryProvider).deleteIncome(item.id);
+                        } else {
+                          await ref.read(expenseRepositoryProvider).deleteExpense(item.id);
+                        }
                       }
-                    }
-                  },
-                ),
-              ],
-            ),
-            onLongPress: () {
-              if (item.isIncome) {
-                AddIncomeModal.show(context, existingEntry: item.rawEntity as IncomeEntryEntity);
-              } else {
-                AddExpenseModal.show(context, existingEntry: item.rawEntity as ExpenseEntryEntity);
-              }
-            },
+                    },
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 16,
+                      color: AppColors.textMuted(context),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },
@@ -391,84 +569,106 @@ class _IncomeTransactionsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final incomeAsync = ref.watch(watchAllIncomeProvider);
     final tr = ref.watch(translationsProvider);
+    final lang = ref.watch(appLanguageProvider);
+    final positive = AppColors.positive(context);
 
     return incomeAsync.when(
       data: (incomes) {
         if (incomes.isEmpty) {
-          return _buildEmptyState(
-            isDark,
+          return AppEmptyState(
+            icon: Icons.south_west_rounded,
+            accentColor: positive,
             title: tr('transactions_empty_income_title'),
             subtitle: tr('transactions_empty_income_sub'),
           );
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 160),
           itemCount: incomes.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             final item = incomes[index];
-            return Container(
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.cardDark : AppColors.cardLight,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            final title = AppTranslations.translateCategory(item.source, lang);
+            return AppSurfaceCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              showShadow: !isDark,
+              onTap: () => BankReceiptModal.show(
+                context,
+                CombinedTransactionItem(
+                  id: item.id,
+                  amountCents: item.amountCents,
+                  title: title,
+                  subtitle: item.note,
+                  date: item.date,
+                  createdAt: item.createdAt,
+                  isIncome: true,
+                  rawEntity: item,
                 ),
               ),
-              child: ListTile(
-                onTap: () => BankReceiptModal.show(
-                  context,
-                  CombinedTransactionItem(
-                    id: item.id,
-                    amountCents: item.amountCents,
-                    title: AppTranslations.translateCategory(item.source, ref.watch(appLanguageProvider)),
-                    subtitle: item.note,
-                    date: item.date,
-                    createdAt: item.createdAt,
-                    isIncome: true,
-                    rawEntity: item,
+              onLongPress: () => AddIncomeModal.show(context, existingEntry: item),
+              child: Row(
+                children: [
+                  AppIconBadge(
+                    icon: Icons.south_west_rounded,
+                    color: positive,
+                    size: 42,
+                    iconSize: 19,
+                    circle: true,
                   ),
-                ),
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.successGreen.withOpacity(0.1),
-                    shape: BoxShape.circle,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.5,
+                            color: AppColors.textPrimary(context),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${DateFormatters.formatDateTime(item.date)}${item.note != null && item.note!.isNotEmpty ? " · ${item.note}" : ""}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary(context),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: const Icon(Icons.account_balance_wallet, color: AppColors.successGreen),
-                ),
-                title: Text(AppTranslations.translateCategory(item.source, ref.watch(appLanguageProvider)), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(
-                  '${DateFormatters.formatDateTime(item.date)}${item.note != null ? " • ${item.note}" : ""}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                  ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '+${CurrencyFormatter.formatCents(item.amountCents)}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: AppColors.successGreen,
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '+${CurrencyFormatter.formatCents(item.amountCents)}',
+                        style: AppTypography.money(positive, size: 14),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.expenseRed, size: 20),
-                      onPressed: () async {
-                        final confirmed = await _confirmDeleteDialog(context, tr);
-                        if (confirmed == true) {
-                          await ref.read(incomeRepositoryProvider).deleteIncome(item.id);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                onLongPress: () => AddIncomeModal.show(context, existingEntry: item),
+                      const SizedBox(height: 2),
+                      GestureDetector(
+                        onTap: () async {
+                          final confirmed = await _confirmDeleteDialog(context, tr);
+                          if (confirmed == true) {
+                            await ref.read(incomeRepositoryProvider).deleteIncome(item.id);
+                          }
+                        },
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                          color: AppColors.textMuted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             );
           },
@@ -488,87 +688,109 @@ class _ExpenseTransactionsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final expenseAsync = ref.watch(watchAllExpensesProvider);
     final tr = ref.watch(translationsProvider);
+    final lang = ref.watch(appLanguageProvider);
+    final negative = AppColors.negative(context);
 
     return expenseAsync.when(
       data: (expenses) {
         if (expenses.isEmpty) {
-          return _buildEmptyState(
-            isDark,
+          return AppEmptyState(
+            icon: Icons.north_east_rounded,
+            accentColor: negative,
             title: tr('transactions_empty_expense_title'),
             subtitle: tr('transactions_empty_expense_sub'),
           );
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 160),
           itemCount: expenses.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             final item = expenses[index];
-            return Container(
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.cardDark : AppColors.cardLight,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            final title = AppTranslations.translateCategory(item.categoryName, lang);
+            final method = item.paymentMethod != null
+                ? ' · ${AppTranslations.translatePaymentMethod(item.paymentMethod, lang)}'
+                : '';
+            return AppSurfaceCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              showShadow: !isDark,
+              onTap: () => BankReceiptModal.show(
+                context,
+                CombinedTransactionItem(
+                  id: item.id,
+                  amountCents: item.amountCents,
+                  title: title,
+                  subtitle: item.note,
+                  date: item.date,
+                  createdAt: item.createdAt,
+                  isIncome: false,
+                  rawEntity: item,
                 ),
               ),
-              child: ListTile(
-                onTap: () => BankReceiptModal.show(
-                  context,
-                  CombinedTransactionItem(
-                    id: item.id,
-                    amountCents: item.amountCents,
-                    title: AppTranslations.translateCategory(item.categoryName, ref.watch(appLanguageProvider)),
-                    subtitle: item.note,
-                    date: item.date,
-                    createdAt: item.createdAt,
-                    isIncome: false,
-                    rawEntity: item,
+              onLongPress: () => AddExpenseModal.show(context, existingEntry: item),
+              child: Row(
+                children: [
+                  AppIconBadge(
+                    icon: Icons.north_east_rounded,
+                    color: negative,
+                    size: 42,
+                    iconSize: 19,
+                    circle: true,
                   ),
-                ),
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.expenseRed.withOpacity(0.1),
-                    shape: BoxShape.circle,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.5,
+                            color: AppColors.textPrimary(context),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${DateFormatters.formatDateTime(item.date)}$method${item.note != null && item.note!.isNotEmpty ? " · ${item.note}" : ""}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary(context),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: const Icon(Icons.shopping_bag_outlined, color: AppColors.expenseRed),
-                ),
-                title: Text(
-                  AppTranslations.translateCategory(item.categoryName, ref.watch(appLanguageProvider)),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  '${DateFormatters.formatDateTime(item.date)}${item.paymentMethod != null ? " [${AppTranslations.translatePaymentMethod(item.paymentMethod, ref.watch(appLanguageProvider))}]" : ""}${item.note != null ? " • ${item.note}" : ""}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                  ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '-${CurrencyFormatter.formatCents(item.amountCents)}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: AppColors.expenseRed,
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '−${CurrencyFormatter.formatCents(item.amountCents)}',
+                        style: AppTypography.money(negative, size: 14),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.expenseRed, size: 20),
-                      onPressed: () async {
-                        final confirmed = await _confirmDeleteDialog(context, tr);
-                        if (confirmed == true) {
-                          await ref.read(expenseRepositoryProvider).deleteExpense(item.id);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                onLongPress: () => AddExpenseModal.show(context, existingEntry: item),
+                      const SizedBox(height: 2),
+                      GestureDetector(
+                        onTap: () async {
+                          final confirmed = await _confirmDeleteDialog(context, tr);
+                          if (confirmed == true) {
+                            await ref.read(expenseRepositoryProvider).deleteExpense(item.id);
+                          }
+                        },
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                          color: AppColors.textMuted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             );
           },
@@ -578,42 +800,6 @@ class _ExpenseTransactionsTab extends ConsumerWidget {
       error: (err, stack) => Center(child: Text('Error loading expenses: $err')),
     );
   }
-}
-
-Widget _buildEmptyState(bool isDark, {required String title, required String subtitle}) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 64,
-            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 Future<bool?> _confirmDeleteDialog(BuildContext context, String Function(String) tr) {
@@ -627,8 +813,11 @@ Future<bool?> _confirmDeleteDialog(BuildContext context, String Function(String)
           onPressed: () => Navigator.pop(ctx, false),
           child: Text(tr('common_cancel')),
         ),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: AppColors.expenseRed),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.negative(ctx),
+            minimumSize: const Size(88, 42),
+          ),
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(tr('common_delete')),
         ),

@@ -1,31 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
 import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
 import '../../../budgets/presentation/screens/budget_management_screen.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
-import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
+import '../../../security/presentation/providers/security_providers.dart';
 import '../../../security/presentation/screens/security_settings_screen.dart';
+import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import 'about_screen.dart';
 import 'backup_restore_screen.dart';
 import 'notification_settings_screen.dart';
+import 'settings/about_support_settings_screen.dart';
+import 'settings/appearance_settings_screen.dart';
+import 'settings/data_settings_screen.dart';
+import 'settings/finance_tools_settings_screen.dart';
+import 'settings/language_settings_screen.dart';
+import 'settings/profile_wallet_settings_screen.dart';
+import 'settings/settings_widgets.dart';
 
-class MoreScreen extends ConsumerStatefulWidget {
-  const MoreScreen({super.key});
+/// Mobile-style Settings hub with search and nested sub-pages.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
 
   @override
-  ConsumerState<MoreScreen> createState() => _MoreScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _MoreScreenState extends ConsumerState<MoreScreen> {
-  String _version = '1.1.0';
+/// Backward-compatible alias for any external reference.
+typedef MoreScreen = SettingsScreen;
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String _version = '1.2.0';
 
   @override
   void initState() {
@@ -33,532 +46,437 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     _loadPackageInfo();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadPackageInfo() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      setState(() {
-        _version = info.version;
-      });
+      if (mounted) {
+        setState(() => _version = info.version);
+      }
     } catch (_) {}
   }
 
-  Future<void> _launchContactEmail(String noEmailMsg) async {
-    final Uri emailUri = Uri.parse('mailto:info.shahnawaz99@gmail.com?subject=Apna%20Batwa%20Feedback');
-    try {
-      final launched = await launchUrl(emailUri, mode: LaunchMode.externalApplication);
-      if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(noEmailMsg),
-            backgroundColor: AppColors.expenseRed,
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(noEmailMsg),
-            backgroundColor: AppColors.expenseRed,
-          ),
-        );
-      }
+  String _themeLabel(ThemeMode mode, String Function(String) tr) {
+    switch (mode) {
+      case ThemeMode.light:
+        return tr('more_theme_light');
+      case ThemeMode.system:
+        return tr('more_theme_system');
+      case ThemeMode.dark:
+        return tr('more_theme_dark');
     }
+  }
+
+  void _push(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  List<_SearchableSetting> _buildSearchIndex(String Function(String) tr) {
+    return [
+      _SearchableSetting(
+        icon: Icons.person_outline_rounded,
+        color: const Color(0xFF2563EB),
+        title: tr('settings_profile_title'),
+        parent: tr('settings_title'),
+        keywords: 'name profile wallet cardholder privacy currency pkr',
+        onTap: () => _push(const ProfileWalletSettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.account_balance_wallet_outlined,
+        color: const Color(0xFF2563EB),
+        title: tr('more_budget_title'),
+        parent: tr('more_section_financial_tools'),
+        keywords: 'budget limit monthly category kharch',
+        onTap: () => _push(const BudgetManagementScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.savings_outlined,
+        color: AppColors.irisAccent,
+        title: tr('more_savings_title'),
+        parent: tr('more_section_financial_tools'),
+        keywords: 'savings goal bachat target',
+        onTap: () => _push(const SavingsGoalsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.repeat_rounded,
+        color: const Color(0xFFD97706),
+        title: tr('more_recurring_title'),
+        parent: tr('more_section_financial_tools'),
+        keywords: 'recurring auto repeat subscription bills',
+        onTap: () => _push(const RecurringManagementScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.favorite_outline_rounded,
+        color: const Color(0xFFE12D39),
+        title: tr('more_wishlist_title'),
+        parent: tr('more_section_financial_tools'),
+        keywords: 'wishlist shopping purchase buy khareedari',
+        onTap: () => _push(const WishlistScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.brightness_6_rounded,
+        color: const Color(0xFF334155),
+        title: tr('settings_appearance_title'),
+        parent: tr('settings_app_group'),
+        keywords: 'theme dark light system mode display hide balance',
+        onTap: () => _push(const AppearanceSettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.language_rounded,
+        color: const Color(0xFF059669),
+        title: tr('settings_language_title'),
+        parent: tr('settings_app_group'),
+        keywords: 'language english roman urdu zaban region currency pkr',
+        onTap: () => _push(const LanguageSettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.notifications_active_rounded,
+        color: const Color(0xFFE12D39),
+        title: tr('more_notifications_title'),
+        parent: tr('settings_app_group'),
+        keywords: 'notifications alerts reminders khata budget',
+        onTap: () => _push(const NotificationSettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.shield_rounded,
+        color: const Color(0xFF4F46E5),
+        title: tr('more_security_title'),
+        parent: tr('settings_app_group'),
+        keywords: 'security pin lock biometric fingerprint auto lock privacy',
+        onTap: () => _push(const SecuritySettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.cloud_upload_rounded,
+        color: const Color(0xFF0284C7),
+        title: tr('more_backup_title'),
+        parent: tr('settings_data_title'),
+        keywords: 'backup restore json export import data storage',
+        onTap: () => _push(const BackupRestoreScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.storage_rounded,
+        color: const Color(0xFF0D9488),
+        title: tr('settings_data_title'),
+        parent: tr('settings_data_info_group'),
+        keywords: 'pdf csv export storage records sqlite offline',
+        onTap: () => _push(const DataSettingsScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.info_rounded,
+        color: const Color(0xFF2563EB),
+        title: tr('more_about_title'),
+        parent: tr('settings_about_title'),
+        keywords: 'about version developer info apna batwa',
+        onTap: () => _push(const AboutScreen()),
+      ),
+      _SearchableSetting(
+        icon: Icons.support_agent_rounded,
+        color: const Color(0xFF64748B),
+        title: tr('settings_about_title'),
+        parent: tr('settings_data_info_group'),
+        keywords: 'support feedback contact share whats new email',
+        onTap: () => _push(const AboutSupportSettingsScreen()),
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final currentThemeMode = ref.watch(themeModeProvider);
-    final currentLang = ref.watch(appLanguageProvider);
+    final isDark = AppColors.isDark(context);
+    final primary = AppColors.primary(context);
     final tr = ref.watch(translationsProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final lang = ref.watch(appLanguageProvider);
+    final cardholderName = ref.watch(cardholderNameProvider);
+    final isPinEnabled = ref.watch(securityProvider).isPinSet;
+
+    final normalizedQuery = _query.trim().toLowerCase();
+    final isSearching = normalizedQuery.isNotEmpty;
+    final searchResults = isSearching
+        ? _buildSearchIndex(tr).where((item) {
+            return item.title.toLowerCase().contains(normalizedQuery) ||
+                item.parent.toLowerCase().contains(normalizedQuery) ||
+                item.keywords.contains(normalizedQuery);
+          }).toList()
+        : <_SearchableSetting>[];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('more_title')),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // FINANCIAL TOOLS
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              tr('more_section_financial_tools'),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondaryLight),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
+          children: [
+            // Title
+            Text(
+              tr('settings_title'),
+              style: AppTypography.screenTitle(AppColors.textPrimary(context))
+                  .copyWith(fontSize: 28),
             ),
-          ),
-          _buildMenuTile(
-            context,
-            icon: Icons.favorite_border,
-            title: tr('more_wishlist_title'),
-            subtitle: tr('more_wishlist_sub'),
-            color: AppColors.primaryBlue,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const WishlistScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.repeat_outlined,
-            title: tr('more_recurring_title'),
-            subtitle: tr('more_recurring_sub'),
-            color: AppColors.warningAmber,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RecurringManagementScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.account_balance_wallet_outlined,
-            title: tr('more_budget_title'),
-            subtitle: tr('more_budget_sub'),
-            color: AppColors.primaryBlue,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const BudgetManagementScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.savings_outlined,
-            title: tr('more_savings_title'),
-            subtitle: tr('more_savings_sub'),
-            color: AppColors.successGreen,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
-              );
-            },
-          ),
+            const SizedBox(height: 14),
 
-          const SizedBox(height: 24),
-
-          // APPEARANCE & THEME
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              tr('more_section_appearance'),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondaryLight),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.cardDark : AppColors.cardLight,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Theme Mode
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.brightness_6_outlined, color: AppColors.primaryBlue, size: 18),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      tr('more_theme_mode'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-                      ),
-                    ),
-                  ],
+            // Search Bar (native mobile Settings search)
+            TextField(
+              controller: _searchController,
+              onChanged: (val) => setState(() => _query = val),
+              style: TextStyle(fontSize: 14.5, color: AppColors.textPrimary(context)),
+              decoration: InputDecoration(
+                hintText: tr('settings_search_hint'),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: AppColors.textMuted(context),
                 ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(tr('more_theme_system'), style: const TextStyle(fontSize: 12)),
-                        icon: const Icon(Icons.settings_suggest_outlined, size: 14),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text(tr('more_theme_light'), style: const TextStyle(fontSize: 12)),
-                        icon: const Icon(Icons.wb_sunny_outlined, size: 14),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text(tr('more_theme_dark'), style: const TextStyle(fontSize: 12)),
-                        icon: const Icon(Icons.dark_mode_outlined, size: 14),
-                      ),
-                    ],
-                    selected: {currentThemeMode},
-                    onSelectionChanged: (Set<ThemeMode> newSelection) {
-                      ref.read(themeModeProvider.notifier).setThemeMode(newSelection.first);
-                    },
-                  ),
-                ),
-                const Divider(height: 20),
-                // App Language Selector (2 options: English & Roman Urdu)
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.language_outlined, color: AppColors.primaryBlue, size: 18),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      tr('more_app_language'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<AppLanguage>(
-                    segments: [
-                      ButtonSegment(
-                        value: AppLanguage.english,
-                        label: Text(tr('more_lang_english'), style: const TextStyle(fontSize: 13)),
-                        icon: const Icon(Icons.translate, size: 14),
-                      ),
-                      ButtonSegment(
-                        value: AppLanguage.romanUrdu,
-                        label: Text(tr('more_lang_roman_urdu'), style: const TextStyle(fontSize: 13)),
-                        icon: const Icon(Icons.text_fields, size: 14),
-                      ),
-                    ],
-                    selected: {currentLang},
-                    onSelectionChanged: (Set<AppLanguage> newSelection) {
-                      ref.read(appLanguageProvider.notifier).setLanguage(newSelection.first);
-                    },
-                  ),
-                ),
-                const Divider(height: 20),
-                // Bank Themes (App Skins)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryBlue.withOpacity(0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.credit_card_rounded, color: AppColors.primaryBlue, size: 18),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Bank Themes (Skins)',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      ref.watch(activeBankConfigProvider).name,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 85,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: BankThemeConfig.allBanks.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
-                    itemBuilder: (context, idx) {
-                      final bank = BankThemeConfig.allBanks[idx];
-                      final isSelected = ref.watch(bankThemePresetProvider) == bank.preset;
-                      return FintechBounce(
-                        scaleFactor: 0.93,
-                        onTap: () {
-                          ref.read(bankThemePresetProvider.notifier).setPreset(bank.preset);
+                suffixIcon: isSearching
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
                         },
-                        child: Container(
-                          width: 130,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            gradient: bank.cardGradient,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected ? Colors.white : Colors.transparent,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              if (isSelected)
-                                BoxShadow(
-                                  color: bank.primaryColor.withOpacity(0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Icon(bank.bankIcon, color: Colors.white, size: 18),
-                                  if (isSelected)
-                                    const Icon(Icons.check_circle, color: Colors.white, size: 16),
-                                ],
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    bank.name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    bank.subtitle,
-                                    style: TextStyle(
-                                      color: Colors.white.withOpacity(0.7),
-                                      fontSize: 9,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                      )
+                    : null,
+                filled: true,
+                fillColor: AppColors.card(context),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  borderSide: BorderSide(color: AppColors.border(context)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  borderSide: BorderSide(color: AppColors.border(context)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  borderSide: BorderSide(color: primary, width: 1.5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            if (isSearching) ...[
+              if (searchResults.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 36),
+                  child: AppEmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: tr('settings_no_results'),
+                    subtitle: '"$_query"',
+                  ),
+                )
+              else
+                SettingsGroupCard(
+                  children: searchResults
+                      .map(
+                        (item) => SettingsDrillRow(
+                          icon: item.icon,
+                          iconColor: item.color,
+                          title: item.title,
+                          subtitle: item.parent,
+                          onTap: item.onTap,
                         ),
-                      );
-                    },
+                      )
+                      .toList(),
+                ),
+            ] else ...[
+              // Profile & Wallet Header Card (like Apple ID / Google Account row)
+              AppSurfaceCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                showShadow: !isDark,
+                onTap: () => _push(const ProfileWalletSettingsScreen()),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.26),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        cardholderName.isNotEmpty
+                            ? cardholderName[0].toUpperCase()
+                            : 'A',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            cardholderName,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              color: AppColors.textPrimary(context),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            tr('settings_profile_sub'),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.textSecondary(context),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted(context),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // Group 1: Finance & Tools
+              AppGroupLabel(tr('more_section_financial_tools')),
+              SettingsGroupCard(
+                children: [
+                  SettingsDrillRow(
+                    icon: Icons.account_balance_wallet_rounded,
+                    iconColor: const Color(0xFF2563EB),
+                    title: tr('more_section_financial_tools'),
+                    subtitle: tr('settings_finance_tools_sub'),
+                    onTap: () => _push(const FinanceToolsSettingsScreen()),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              // Group 2: App Settings (drill-down categories)
+              AppGroupLabel(tr('settings_app_group')),
+              SettingsGroupCard(
+                children: [
+                  SettingsDrillRow(
+                    icon: Icons.brightness_6_rounded,
+                    iconColor: const Color(0xFF334155),
+                    title: tr('settings_appearance_title'),
+                    valueText: _themeLabel(themeMode, tr),
+                    onTap: () => _push(const AppearanceSettingsScreen()),
+                  ),
+                  SettingsDrillRow(
+                    icon: Icons.language_rounded,
+                    iconColor: const Color(0xFF059669),
+                    title: tr('settings_language_title'),
+                    valueText: lang == AppLanguage.romanUrdu ? 'Roman Urdu' : 'English',
+                    onTap: () => _push(const LanguageSettingsScreen()),
+                  ),
+                  SettingsDrillRow(
+                    icon: Icons.notifications_active_rounded,
+                    iconColor: const Color(0xFFE12D39),
+                    title: tr('more_notifications_title'),
+                    onTap: () => _push(const NotificationSettingsScreen()),
+                  ),
+                  SettingsDrillRow(
+                    icon: Icons.shield_rounded,
+                    iconColor: const Color(0xFF4F46E5),
+                    title: tr('more_security_title'),
+                    valueText: isPinEnabled ? 'ON' : 'OFF',
+                    onTap: () => _push(const SecuritySettingsScreen()),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              // Group 3: Data & Info
+              AppGroupLabel(tr('settings_data_info_group')),
+              SettingsGroupCard(
+                children: [
+                  SettingsDrillRow(
+                    icon: Icons.storage_rounded,
+                    iconColor: const Color(0xFF0284C7),
+                    title: tr('settings_data_title'),
+                    valueText: 'Offline',
+                    onTap: () => _push(const DataSettingsScreen()),
+                  ),
+                  SettingsDrillRow(
+                    icon: Icons.info_rounded,
+                    iconColor: const Color(0xFF64748B),
+                    title: tr('settings_about_title'),
+                    valueText: 'v$_version',
+                    onTap: () => _push(const AboutSupportSettingsScreen()),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 26),
+              Center(
+                child: FintechBounce(
+                  onTap: () => _push(const AboutScreen()),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Apna Batwa · v$_version',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        tr('more_developer_credit'),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.textMuted(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // PREFERENCES & SETTINGS
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              tr('more_section_preferences'),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondaryLight),
-            ),
-          ),
-          _buildMenuTile(
-            context,
-            icon: Icons.notifications_active_outlined,
-            title: tr('more_notifications_title'),
-            subtitle: tr('more_notifications_sub'),
-            color: AppColors.primaryBlue,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.shield_outlined,
-            title: tr('more_security_title'),
-            subtitle: tr('more_security_sub'),
-            color: AppColors.warningAmber,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SecuritySettingsScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.backup_outlined,
-            title: tr('more_backup_title'),
-            subtitle: tr('more_backup_sub'),
-            color: AppColors.primaryBlue,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const BackupRestoreScreen()),
-              );
-            },
-          ),
-
-          const SizedBox(height: 24),
-
-          // ABOUT & COMMUNITY
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              tr('more_section_about'),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondaryLight),
-            ),
-          ),
-          _buildMenuTile(
-            context,
-            icon: Icons.share_outlined,
-            title: tr('more_share_title'),
-            subtitle: tr('more_share_sub'),
-            color: AppColors.successGreen,
-            isDark: isDark,
-            onTap: () {
-              Share.share(tr('more_share_message'));
-            },
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.mail_outline,
-            title: tr('more_contact_title'),
-            subtitle: tr('more_contact_sub'),
-            color: AppColors.primaryBlue,
-            isDark: isDark,
-            onTap: () => _launchContactEmail(tr('more_no_email_app')),
-          ),
-          const SizedBox(height: 10),
-          _buildMenuTile(
-            context,
-            icon: Icons.info_outline,
-            title: tr('more_about_title'),
-            subtitle: tr('more_about_sub'),
-            color: AppColors.warningAmber,
-            isDark: isDark,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
-              );
-            },
-          ),
-
-          const SizedBox(height: 32),
-
-          // FOOTER: Version & Credit
-          Center(
-            child: Column(
-              children: [
-                Text(
-                  '${tr('more_version')} $_version',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  tr('more_developer_credit'),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildMenuTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required bool isDark,
-    VoidCallback? onTap,
-    bool isDisabled = false,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : AppColors.cardLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: (isDisabled ? AppColors.textSecondaryLight : color).withOpacity(0.12),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: isDisabled ? AppColors.textSecondaryLight : color, size: 22),
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: isDisabled
-                ? (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight)
-                : (isDark ? AppColors.textMainDark : AppColors.textMainLight),
-          ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 12, color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
-        ),
-        trailing: Icon(
-          Icons.chevron_right,
-          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-        ),
-        onTap: isDisabled ? null : onTap,
-      ),
-    );
-  }
+class _SearchableSetting {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String parent;
+  final String keywords;
+  final VoidCallback onTap;
+
+  const _SearchableSetting({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.parent,
+    required this.keywords,
+    required this.onTap,
+  });
 }

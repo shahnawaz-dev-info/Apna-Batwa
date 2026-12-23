@@ -17,6 +17,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   Future<void> _completeOnboarding() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -35,26 +41,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = AppColors.primary(context);
 
     final items = [
-      OnboardingItem(
+      _OnboardingItem(
         icon: Icons.account_balance_wallet_outlined,
+        color: primary,
         title: tr('onboarding_p1_title'),
         description: tr('onboarding_p1_desc'),
       ),
-      OnboardingItem(
+      _OnboardingItem(
         icon: Icons.menu_book_outlined,
+        color: AppColors.warning(context),
         title: tr('onboarding_p2_title'),
         description: tr('onboarding_p2_desc'),
       ),
-      OnboardingItem(
+      _OnboardingItem(
         icon: Icons.savings_outlined,
+        color: AppColors.positive(context),
         title: tr('onboarding_p3_title'),
         description: tr('onboarding_p3_desc'),
       ),
-      OnboardingItem(
-        icon: Icons.security_outlined,
+      _OnboardingItem(
+        icon: Icons.shield_outlined,
+        color: AppColors.irisAccent,
         title: tr('onboarding_p4_title'),
         description: tr('onboarding_p4_desc'),
       ),
@@ -66,77 +76,90 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar with Skip Button
+            // Top bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset('assets/icon/app_icon.png', width: 30, height: 30),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Apna Batwa',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: AppColors.textPrimary(context),
+                    ),
+                  ),
+                  const Spacer(),
                   if (!isLastPage)
                     TextButton(
                       onPressed: _completeOnboarding,
                       child: Text(
                         tr('onboarding_skip'),
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary(context),
                         ),
                       ),
-                    )
-                  else
-                    const SizedBox(height: 48),
+                    ),
                 ],
               ),
             ),
 
-            // PageView Slider
+            // Slider
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
                 itemCount: items.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentIndex = index;
-                  });
-                },
+                onPageChanged: (index) => setState(() => _currentIndex = index),
                 itemBuilder: (context, index) {
                   final item = items[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(28),
+                          width: 132,
+                          height: 132,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
+                            color: item.color.withValues(alpha: 0.12),
+                            border: Border.all(
+                              color: item.color.withValues(alpha: 0.22),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: item.color.withValues(alpha: 0.18),
+                                blurRadius: 36,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
                           ),
-                          child: Icon(
-                            item.icon,
-                            size: 80,
-                            color: AppColors.primaryBlue,
-                          ),
+                          child: Icon(item.icon, size: 58, color: item.color),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 44),
                         Text(
                           item.title,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? AppColors.textMainDark : AppColors.textMainLight,
-                          ),
+                          style: AppTypography.screenTitle(AppColors.textPrimary(context))
+                              .copyWith(fontSize: 26),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         Text(
                           item.description,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,
-                            height: 1.4,
-                            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                            height: 1.5,
+                            color: AppColors.textSecondary(context),
                           ),
                         ),
                       ],
@@ -146,54 +169,53 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
 
-            // Bottom Navigation (Dots & Next/Get Started Button)
+            // Bottom Navigation
             Padding(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+              child: Column(
                 children: [
-                  // Page Indicators
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       items.length,
                       (index) => AnimatedContainer(
                         duration: const Duration(milliseconds: 250),
-                        margin: const EdgeInsets.only(right: 6),
-                        height: 8,
-                        width: _currentIndex == index ? 24 : 8,
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 6,
+                        width: _currentIndex == index ? 26 : 6,
                         decoration: BoxDecoration(
                           color: _currentIndex == index
-                              ? AppColors.primaryBlue
-                              : (isDark ? AppColors.borderDark : AppColors.borderLight),
-                          borderRadius: BorderRadius.circular(4),
+                              ? primary
+                              : AppColors.border(context),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
                         ),
                       ),
                     ),
                   ),
-
-                  // Next / Get Started Action
-                  ElevatedButton(
-                    onPressed: () {
-                      if (isLastPage) {
-                        _completeOnboarding();
-                      } else {
-                        _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (isLastPage) {
+                          _completeOnboarding();
+                        } else {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 54),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      isLastPage ? tr('onboarding_get_started') : tr('onboarding_next'),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      child: Text(
+                        isLastPage ? tr('onboarding_get_started') : tr('onboarding_next'),
+                      ),
                     ),
                   ),
                 ],
@@ -206,13 +228,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-class OnboardingItem {
+class _OnboardingItem {
   final IconData icon;
+  final Color color;
   final String title;
   final String description;
 
-  const OnboardingItem({
+  const _OnboardingItem({
     required this.icon,
+    required this.color,
     required this.title,
     required this.description,
   });

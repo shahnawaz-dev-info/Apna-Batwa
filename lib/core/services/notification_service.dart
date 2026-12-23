@@ -80,6 +80,7 @@ class NotificationService {
 
   // Graceful Permission Request with Explanation Dialog
   Future<bool> requestPermissionWithExplanation(BuildContext context) async {
+    if (kIsWeb) return true;
     final androidPlugin = _notificationsPlugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
@@ -132,6 +133,7 @@ class NotificationService {
     required int limitCents,
     required int spentCents,
   }) async {
+    if (kIsWeb) return;
     final enabled = await getBudgetAlertsEnabled();
     if (!enabled) return;
 
@@ -168,6 +170,7 @@ class NotificationService {
     required bool isBorrowed, // true = You owe, false = Owed to you
     required DateTime reminderDate,
   }) async {
+    if (kIsWeb) return;
     final enabled = await getKhataRemindersEnabled();
     if (!enabled) return;
 
@@ -207,6 +210,7 @@ class NotificationService {
     required String goalName,
     required DateTime targetDate,
   }) async {
+    if (kIsWeb) return;
     final enabled = await getSavingsRemindersEnabled();
     if (!enabled) return;
 
@@ -248,6 +252,7 @@ class NotificationService {
   }
 
   Future<void> cancelNotification(int id) async {
+    if (kIsWeb) return;
     await _notificationsPlugin.cancel(id);
   }
 }

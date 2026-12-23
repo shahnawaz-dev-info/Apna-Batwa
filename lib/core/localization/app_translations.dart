@@ -54,6 +54,10 @@ class AppTranslations {
       AppLanguage.english: 'More',
       AppLanguage.romanUrdu: 'More',
     },
+    'tab_settings': {
+      AppLanguage.english: 'Settings',
+      AppLanguage.romanUrdu: 'Settings',
+    },
 
     // Home Dashboard
     'dashboard_exit_title': {
@@ -785,6 +789,222 @@ class AppTranslations {
     'reports_savings_unavailable': {
       AppLanguage.english: 'Savings rate unavailable — no income recorded for this period.',
       AppLanguage.romanUrdu: 'Savings rate unavailable — is period mein income record nahi hui.',
+    },
+
+    // Settings Hub (Mobile-style nested settings)
+    'settings_title': {
+      AppLanguage.english: 'Settings',
+      AppLanguage.romanUrdu: 'Settings',
+    },
+    'settings_search_hint': {
+      AppLanguage.english: 'Search settings...',
+      AppLanguage.romanUrdu: 'Settings search karein...',
+    },
+    'settings_no_results': {
+      AppLanguage.english: 'No matching settings',
+      AppLanguage.romanUrdu: 'Koi setting nahi mili',
+    },
+    'settings_profile_title': {
+      AppLanguage.english: 'Profile & Wallet',
+      AppLanguage.romanUrdu: 'Profile aur Wallet',
+    },
+    'settings_profile_sub': {
+      AppLanguage.english: 'Name, privacy mode & currency',
+      AppLanguage.romanUrdu: 'Naam, privacy mode aur currency',
+    },
+    'settings_wallet_subtitle': {
+      AppLanguage.english: 'Apna Batwa · Local Offline Wallet',
+      AppLanguage.romanUrdu: 'Apna Batwa · Local Offline Wallet',
+    },
+    'settings_cardholder_label': {
+      AppLanguage.english: 'Cardholder Identity',
+      AppLanguage.romanUrdu: 'Cardholder Naam',
+    },
+    'settings_display_name': {
+      AppLanguage.english: 'Display Name',
+      AppLanguage.romanUrdu: 'Naam',
+    },
+    'settings_save_changes': {
+      AppLanguage.english: 'Save Changes',
+      AppLanguage.romanUrdu: 'Save Karein',
+    },
+    'settings_saved': {
+      AppLanguage.english: 'Saved',
+      AppLanguage.romanUrdu: 'Save ho gaya',
+    },
+    'settings_name_saved': {
+      AppLanguage.english: 'Name updated successfully',
+      AppLanguage.romanUrdu: 'Naam update ho gaya',
+    },
+    'settings_privacy_section': {
+      AppLanguage.english: 'Privacy & Currency',
+      AppLanguage.romanUrdu: 'Privacy aur Currency',
+    },
+    'settings_hide_balances': {
+      AppLanguage.english: 'Hide Balances',
+      AppLanguage.romanUrdu: 'Balance Chupayein',
+    },
+    'settings_hide_balances_sub': {
+      AppLanguage.english: 'Mask amounts on the home screen & card',
+      AppLanguage.romanUrdu: 'Home screen aur card par raqam chupa kar rakhein',
+    },
+    'settings_finance_tools_sub': {
+      AppLanguage.english: 'Budgets, savings goals, recurring & wishlist',
+      AppLanguage.romanUrdu: 'Budgets, savings, recurring aur wishlist',
+    },
+    'settings_planning_group': {
+      AppLanguage.english: 'Planning',
+      AppLanguage.romanUrdu: 'Planning',
+    },
+    'settings_automation_group': {
+      AppLanguage.english: 'Automation & Lists',
+      AppLanguage.romanUrdu: 'Automation aur Lists',
+    },
+    'settings_app_group': {
+      AppLanguage.english: 'App Settings',
+      AppLanguage.romanUrdu: 'App Settings',
+    },
+    'settings_data_info_group': {
+      AppLanguage.english: 'Data & Info',
+      AppLanguage.romanUrdu: 'Data aur Info',
+    },
+    'settings_appearance_title': {
+      AppLanguage.english: 'Appearance & Display',
+      AppLanguage.romanUrdu: 'Appearance aur Display',
+    },
+    'settings_theme_dark_sub': {
+      AppLanguage.english: 'Obsidian dark interface (default)',
+      AppLanguage.romanUrdu: 'Dark obsidian theme (default)',
+    },
+    'settings_theme_light_sub': {
+      AppLanguage.english: 'Clean porcelain light interface',
+      AppLanguage.romanUrdu: 'Saaf light theme',
+    },
+    'settings_theme_system_sub': {
+      AppLanguage.english: 'Follow your device theme setting',
+      AppLanguage.romanUrdu: 'Mobile ki theme ke mutabiq',
+    },
+    'settings_display_options': {
+      AppLanguage.english: 'Display Options',
+      AppLanguage.romanUrdu: 'Display Options',
+    },
+    'settings_preview_label': {
+      AppLanguage.english: 'Preview',
+      AppLanguage.romanUrdu: 'Preview',
+    },
+    'settings_language_title': {
+      AppLanguage.english: 'Language & Region',
+      AppLanguage.romanUrdu: 'Language aur Region',
+    },
+    'settings_region_group': {
+      AppLanguage.english: 'Region & Format',
+      AppLanguage.romanUrdu: 'Region aur Format',
+    },
+    'settings_data_title': {
+      AppLanguage.english: 'Data & Storage',
+      AppLanguage.romanUrdu: 'Data aur Storage',
+    },
+    'settings_backup_group': {
+      AppLanguage.english: 'Backup & Restore',
+      AppLanguage.romanUrdu: 'Backup aur Restore',
+    },
+    'settings_export_group': {
+      AppLanguage.english: 'Quick Exports',
+      AppLanguage.romanUrdu: 'Quick Exports',
+    },
+    'settings_export_pdf_sub': {
+      AppLanguage.english: 'Generate a printable PDF of all transactions',
+      AppLanguage.romanUrdu: 'Saari transactions ki PDF report banayein',
+    },
+    'settings_export_csv_sub': {
+      AppLanguage.english: 'Export spreadsheet-ready CSV file',
+      AppLanguage.romanUrdu: 'Excel/Sheets ke liye CSV file banayein',
+    },
+    'settings_export_report_sub': {
+      AppLanguage.english: 'Export full analytics & Khata summary PDF',
+      AppLanguage.romanUrdu: 'Reports aur Khata summary PDF banayein',
+    },
+    'settings_storage_stats': {
+      AppLanguage.english: 'Local Storage Summary',
+      AppLanguage.romanUrdu: 'Local Storage Summary',
+    },
+    'settings_about_title': {
+      AppLanguage.english: 'About & Support',
+      AppLanguage.romanUrdu: 'About aur Support',
+    },
+    'settings_app_info_group': {
+      AppLanguage.english: 'App Info',
+      AppLanguage.romanUrdu: 'App Info',
+    },
+    'settings_whats_new_sub': {
+      AppLanguage.english: 'See latest design & feature updates',
+      AppLanguage.romanUrdu: 'Naye updates aur features dekhein',
+    },
+    'settings_support_group': {
+      AppLanguage.english: 'Support & Sharing',
+      AppLanguage.romanUrdu: 'Support aur Sharing',
+    },
+
+    // Web App / PWA Install & Auto-Update
+    'pwa_install_title': {
+      AppLanguage.english: 'Install Apna Batwa',
+      AppLanguage.romanUrdu: 'Apna Batwa Install Karein',
+    },
+    'pwa_install_sub': {
+      AppLanguage.english: 'Add to home screen for direct offline access',
+      AppLanguage.romanUrdu: 'Direct phone par install karein — offline bhi chalegi',
+    },
+    'pwa_install_btn': {
+      AppLanguage.english: 'Install',
+      AppLanguage.romanUrdu: 'Install',
+    },
+    'pwa_update_title': {
+      AppLanguage.english: 'New Update Ready',
+      AppLanguage.romanUrdu: 'Naya Update Tayyar Hai',
+    },
+    'pwa_update_sub': {
+      AppLanguage.english: 'Tap Update Now to get the latest version',
+      AppLanguage.romanUrdu: 'Latest version ke liye Update Now par click karein',
+    },
+    'pwa_update_btn': {
+      AppLanguage.english: 'Update Now',
+      AppLanguage.romanUrdu: 'Update Now',
+    },
+    'pwa_app_updates_group': {
+      AppLanguage.english: 'Web App & Updates',
+      AppLanguage.romanUrdu: 'Web App aur Updates',
+    },
+    'pwa_check_updates': {
+      AppLanguage.english: 'Check for Updates',
+      AppLanguage.romanUrdu: 'Updates Check Karein',
+    },
+    'pwa_check_updates_sub': {
+      AppLanguage.english: 'Keep your installed web app up to date',
+      AppLanguage.romanUrdu: 'Apni installed app ko latest version par rakhein',
+    },
+    'pwa_checking': {
+      AppLanguage.english: 'Checking for updates...',
+      AppLanguage.romanUrdu: 'Updates check ho rahe hain...',
+    },
+    'pwa_up_to_date': {
+      AppLanguage.english: 'You are on the latest version!',
+      AppLanguage.romanUrdu: 'Aap bilkul latest version par hain!',
+    },
+    'pwa_copied_msg': {
+      AppLanguage.english: 'Copied to clipboard',
+      AppLanguage.romanUrdu: 'Clipboard par copy ho gaya',
+    },
+    'pwa_ios_subtitle': {
+      AppLanguage.english: 'Install directly on your iPhone or iPad',
+      AppLanguage.romanUrdu: 'Direct iPhone ya iPad par install karein',
+    },
+    'pwa_ios_step1': {
+      AppLanguage.english: 'Tap the Share button at the bottom of Safari',
+      AppLanguage.romanUrdu: 'Safari mein neeche Share button par tap karein',
+    },
+    'pwa_ios_step2': {
+      AppLanguage.english: 'Scroll down and tap "Add to Home Screen"',
+      AppLanguage.romanUrdu: 'Neeche scroll kar ke "Add to Home Screen" par tap karein',
     },
 
     // More Screen

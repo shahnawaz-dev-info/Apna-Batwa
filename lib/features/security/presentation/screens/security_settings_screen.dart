@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_translations.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/design_system.dart';
+import '../../../more/presentation/screens/settings/settings_widgets.dart';
 import '../providers/security_providers.dart';
 import '../widgets/pin_setup_modal.dart';
 
@@ -9,7 +11,8 @@ class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
 
   @override
-  ConsumerState<SecuritySettingsScreen> createState() => _SecuritySettingsScreenState();
+  ConsumerState<SecuritySettingsScreen> createState() =>
+      _SecuritySettingsScreenState();
 }
 
 class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen> {
@@ -17,9 +20,6 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => const PinSetupModal(),
     );
   }
@@ -35,21 +35,16 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
         builder: (context, setDialogState) {
           return AlertDialog(
             title: Text(tr('sec_enter_current_pin')),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    hintText: '4-digit PIN',
-                    errorText: errorText,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-              ],
+            content: TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 4,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: '4-digit PIN',
+                errorText: errorText,
+              ),
             ),
             actions: [
               TextButton(
@@ -57,8 +52,11 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                 child: Text(tr('common_cancel')),
               ),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(minimumSize: const Size(92, 42)),
                 onPressed: () async {
-                  final valid = await ref.read(securityProvider.notifier).verifyAndUnlock(controller.text);
+                  final valid = await ref
+                      .read(securityProvider.notifier)
+                      .verifyAndUnlock(controller.text);
                   if (valid) {
                     if (ctx.mounted) Navigator.pop(ctx);
                     onSuccess();
@@ -78,9 +76,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
   }
 
   void _onChangePin() {
-    _verifyCurrentPinThen(() {
-      _openSetPinModal();
-    });
+    _verifyCurrentPinThen(() => _openSetPinModal());
   }
 
   void _onRemovePin() {
@@ -94,166 +90,175 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     });
   }
 
+  void _showAutoLockPicker(String currentDuration) {
+    final options = ['Immediately', 'After 1 minute', 'After 5 minutes', 'Never'];
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) {
+        final primary = AppColors.primary(ctx);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppModalHeader(
+                title: ref.read(translationsProvider)('sec_auto_lock'),
+                icon: Icons.timer_outlined,
+                iconColor: primary,
+              ),
+              const SizedBox(height: 16),
+              SettingsGroupCard(
+                children: options.map((opt) {
+                  final selected = opt == currentDuration;
+                  return ListTile(
+                    title: Text(
+                      opt,
+                      style: TextStyle(
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        color: AppColors.textPrimary(ctx),
+                      ),
+                    ),
+                    trailing: Icon(
+                      selected
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: selected ? primary : AppColors.textMuted(ctx),
+                    ),
+                    onTap: () {
+                      ref.read(securityProvider.notifier).setAutoLockDuration(opt);
+                      Navigator.pop(ctx);
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppColors.isDark(context);
+    final primary = AppColors.primary(context);
+    final positive = AppColors.positive(context);
+    final negative = AppColors.negative(context);
     final secState = ref.watch(securityProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('sec_title')),
-      ),
+      appBar: AppBar(title: Text(tr('sec_title'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          // Header Card
-          Card(
-            elevation: 0,
-            color: isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.primaryBlue.withValues(alpha: 0.08),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryBlue,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.shield_outlined, color: Colors.white, size: 28),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          secState.isPinSet ? tr('sec_status_enabled') : tr('sec_status_disabled'),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          secState.isPinSet
-                              ? 'Apna Batwa requires authentication to access your data.'
-                              : 'Set a 4-digit PIN to prevent unauthorized access.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // PIN Management Section
-          Text(
-            'PIN SECURITY',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: Column(
+          // Status Banner
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            color: (secState.isPinSet ? positive : primary)
+                .withValues(alpha: isDark ? 0.12 : 0.08),
+            borderColor: (secState.isPinSet ? positive : primary)
+                .withValues(alpha: isDark ? 0.25 : 0.18),
+            child: Row(
               children: [
-                if (!secState.isPinSet)
-                  ListTile(
-                    leading: Icon(Icons.pin_rounded, color: AppColors.primaryBlue),
-                    title: Text(tr('sec_set_pin')),
-                    subtitle: Text(tr('sec_create_pin_sub')),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: _openSetPinModal,
-                  )
-                else ...[
-                  ListTile(
-                    leading: Icon(Icons.edit_rounded, color: AppColors.primaryBlue),
-                    title: Text(tr('sec_change_pin')),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: _onChangePin,
+                AppIconBadge(
+                  icon: Icons.shield_outlined,
+                  color: secState.isPinSet ? positive : primary,
+                  size: 46,
+                  iconSize: 22,
+                  circle: true,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        secState.isPinSet
+                            ? tr('sec_status_enabled')
+                            : tr('sec_status_disabled'),
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary(context),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        secState.isPinSet
+                            ? 'Apna Batwa requires authentication to access your data.'
+                            : 'Set a 4-digit PIN to prevent unauthorized access.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                    ],
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.delete_outline_rounded, color: AppColors.expenseRed),
-                    title: Text(
-                      tr('sec_remove_pin'),
-                      style: const TextStyle(color: AppColors.expenseRed),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.expenseRed),
-                    onTap: _onRemovePin,
-                  ),
-                ],
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
 
-          // Biometrics Section (if PIN set)
+          const AppGroupLabel('PIN Security'),
+          SettingsGroupCard(
+            children: [
+              if (!secState.isPinSet)
+                SettingsDrillRow(
+                  icon: Icons.pin_rounded,
+                  iconColor: const Color(0xFF2563EB),
+                  title: tr('sec_set_pin'),
+                  subtitle: tr('sec_create_pin_sub'),
+                  onTap: _openSetPinModal,
+                )
+              else ...[
+                SettingsDrillRow(
+                  icon: Icons.edit_rounded,
+                  iconColor: const Color(0xFF2563EB),
+                  title: tr('sec_change_pin'),
+                  onTap: _onChangePin,
+                ),
+                SettingsDrillRow(
+                  icon: Icons.delete_outline_rounded,
+                  iconColor: negative,
+                  title: tr('sec_remove_pin'),
+                  onTap: _onRemovePin,
+                ),
+              ],
+            ],
+          ),
+
           if (secState.isPinSet) ...[
-            Text(
-              'BIOMETRICS & AUTO-LOCK',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                letterSpacing: 1.1,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    secondary: Icon(Icons.fingerprint_rounded, color: AppColors.primaryBlue),
-                    title: Text(tr('sec_biometrics')),
-                    subtitle: Text(
-                      secState.isBiometricSupported
-                          ? 'Use Fingerprint or Face ID'
-                          : 'Biometrics not available on this device',
-                    ),
-                    value: secState.isBiometricEnabled,
-                    onChanged: secState.isBiometricSupported
-                        ? (val) async {
-                            await ref.read(securityProvider.notifier).setBiometricEnabled(val);
-                          }
-                        : null,
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(Icons.timer_outlined, color: AppColors.primaryBlue),
-                    title: Text(tr('sec_auto_lock')),
-                    subtitle: Text('Lock app after: ${secState.autoLockDuration}'),
-                    trailing: DropdownButton<String>(
-                      value: secState.autoLockDuration,
-                      underline: const SizedBox.shrink(),
-                      items: ['Immediately', 'After 1 minute', 'After 5 minutes', 'Never']
-                          .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          ref.read(securityProvider.notifier).setAutoLockDuration(val);
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 22),
+            const AppGroupLabel('Biometrics & Auto-Lock'),
+            SettingsGroupCard(
+              children: [
+                SettingsToggleRow(
+                  icon: Icons.fingerprint_rounded,
+                  iconColor: const Color(0xFF059669),
+                  title: tr('sec_biometrics'),
+                  subtitle: secState.isBiometricSupported
+                      ? 'Use Fingerprint or Face ID'
+                      : 'Biometrics not available on this device',
+                  value: secState.isBiometricEnabled,
+                  onChanged: (val) async {
+                    if (!secState.isBiometricSupported) return;
+                    await ref
+                        .read(securityProvider.notifier)
+                        .setBiometricEnabled(val);
+                  },
+                ),
+                SettingsDrillRow(
+                  icon: Icons.timer_outlined,
+                  iconColor: const Color(0xFF4F46E5),
+                  title: tr('sec_auto_lock'),
+                  valueText: secState.autoLockDuration,
+                  onTap: () => _showAutoLockPicker(secState.autoLockDuration),
+                ),
+              ],
             ),
           ],
         ],

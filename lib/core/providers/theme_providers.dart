@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../theme/colors.dart';
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   static const String _key = 'app_theme_mode';
 
-  ThemeModeNotifier() : super(ThemeMode.system) {
+  /// Defaults to Dark Mode (Revolut/Wise obsidian fintech aesthetic).
+  ThemeModeNotifier() : super(ThemeMode.dark) {
     _loadThemeMode();
   }
 
@@ -16,13 +16,13 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       final savedStr = prefs.getString(_key);
       if (savedStr == 'light') {
         state = ThemeMode.light;
-      } else if (savedStr == 'dark') {
-        state = ThemeMode.dark;
-      } else {
+      } else if (savedStr == 'system') {
         state = ThemeMode.system;
+      } else {
+        state = ThemeMode.dark;
       }
     } catch (_) {
-      state = ThemeMode.system;
+      state = ThemeMode.dark;
     }
   }
 
@@ -30,11 +30,11 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     state = mode;
     try {
       final prefs = await SharedPreferences.getInstance();
-      String val = 'system';
+      String val = 'dark';
       if (mode == ThemeMode.light) {
         val = 'light';
-      } else if (mode == ThemeMode.dark) {
-        val = 'dark';
+      } else if (mode == ThemeMode.system) {
+        val = 'system';
       }
       await prefs.setString(_key, val);
     } catch (_) {}
@@ -52,41 +52,6 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 
 final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
   return ThemeModeNotifier();
-});
-
-class BankPresetNotifier extends StateNotifier<BankThemePreset> {
-  static const String _key = 'app_bank_preset';
-
-  BankPresetNotifier() : super(BankThemePreset.sadapay) {
-    _loadPreset();
-  }
-
-  Future<void> _loadPreset() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final id = prefs.getString(_key);
-      state = BankThemeConfig.fromId(id);
-    } catch (_) {}
-  }
-
-  Future<void> setPreset(BankThemePreset preset) async {
-    state = preset;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final config = BankThemeConfig.getConfig(preset);
-      await prefs.setString(_key, config.id);
-    } catch (_) {}
-  }
-}
-
-final bankThemePresetProvider =
-    StateNotifierProvider<BankPresetNotifier, BankThemePreset>((ref) {
-  return BankPresetNotifier();
-});
-
-final activeBankConfigProvider = Provider<BankThemeConfig>((ref) {
-  final preset = ref.watch(bankThemePresetProvider);
-  return BankThemeConfig.getConfig(preset);
 });
 
 class CardholderNameNotifier extends StateNotifier<String> {

@@ -138,7 +138,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.card_giftcard, color: Colors.white, size: 24),
@@ -247,7 +247,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: priorityColor.withOpacity(0.12),
+                            color: priorityColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -384,7 +384,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.successGreen.withOpacity(0.12),
+                        color: AppColors.successGreen.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.shopping_bag, color: AppColors.successGreen, size: 24),

@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../data/local/app_database.dart';
+import 'file_export_helper.dart';
 
 class BackupResult {
   final bool success;
@@ -67,23 +66,22 @@ class BackupService {
           'purchases': purchases.map((p) => p.toJson()).toList(),
           'budgets': budgets.map((b) => b.toJson()).toList(),
           'savingsGoals': savingsGoals.map((g) => g.toJson()).toList(),
-          'savingsContributions': savingsContributions.map((c) => c.toJson()).toList(),
+          'savingsContributions':
+              savingsContributions.map((c) => c.toJson()).toList(),
           'recurringTransactions': recurring.map((r) => r.toJson()).toList(),
         }
       };
 
       final jsonString = const JsonEncoder.withIndent('  ').convert(backupData);
-      final filename = 'ApnaBatwa_Backup_${DateTime.now().millisecondsSinceEpoch}.json';
+      final filename =
+          'ApnaBatwa_Backup_${DateTime.now().millisecondsSinceEpoch}.json';
 
-      // Save to temporary directory and present Share dialog
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/$filename');
-      await file.writeAsString(jsonString);
-
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: 'Apna Batwa Backup File',
-        text: 'Backup file exported from Apna Batwa.',
+      await exportBytesOrFile(
+        filename: filename,
+        bytes: Uint8List.fromList(utf8.encode(jsonString)),
+        mimeType: 'application/json',
+        shareSubject: 'Apna Batwa Backup File',
+        shareText: 'Backup file exported from Apna Batwa.',
       );
 
       return BackupResult(
@@ -104,6 +102,7 @@ class BackupService {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
+        withData: true,
       );
 
       if (result == null || result.files.isEmpty) {
@@ -116,11 +115,12 @@ class BackupService {
       final file = result.files.first;
       String content = '';
 
-      if (file.bytes != null) {
-        content = utf8.decode(file.bytes!);
-      } else if (file.path != null) {
-        content = await File(file.path!).readAsString();
-      } else {
+      try {
+        content = await readPickedFileAsString(
+          bytes: file.bytes,
+          path: file.path,
+        );
+      } catch (_) {
         return BackupResult(
           success: false,
           message: 'Could not read backup file content.',
@@ -131,62 +131,77 @@ class BackupService {
       if (rootMap['app'] != 'Apna Batwa') {
         return BackupResult(
           success: false,
-          message: 'Invalid backup file format. This is not an Apna Batwa backup.',
+          message:
+              'Invalid backup file format. This is not an Apna Batwa backup.',
         );
       }
 
       final Map<String, dynamic> dataMap = rootMap['data'] ?? {};
 
       final categoriesList = (dataMap['categories'] as List? ?? [])
-          .map((item) => CategoryTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              CategoryTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final incomeList = (dataMap['incomeEntries'] as List? ?? [])
-          .map((item) => IncomeEntryTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              IncomeEntryTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final expenseList = (dataMap['expenseEntries'] as List? ?? [])
-          .map((item) => ExpenseEntryTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              ExpenseEntryTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final personsList = (dataMap['persons'] as List? ?? [])
-          .map((item) => PersonTableData.fromJson(item as Map<String, dynamic>))
+          .map(
+              (item) => PersonTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final borrowedList = (dataMap['borrowedRecords'] as List? ?? [])
-          .map((item) => BorrowedRecordTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              BorrowedRecordTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final lentList = (dataMap['lentRecords'] as List? ?? [])
-          .map((item) => LentRecordTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              LentRecordTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final repaymentsList = (dataMap['repayments'] as List? ?? [])
-          .map((item) => RepaymentTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              RepaymentTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final wishlistList = (dataMap['wishlistItems'] as List? ?? [])
-          .map((item) => WishlistItemTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              WishlistItemTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final purchasesList = (dataMap['purchases'] as List? ?? [])
-          .map((item) => PurchaseTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              PurchaseTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final budgetsList = (dataMap['budgets'] as List? ?? [])
-          .map((item) => BudgetTableData.fromJson(item as Map<String, dynamic>))
+          .map(
+              (item) => BudgetTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final savingsGoalsList = (dataMap['savingsGoals'] as List? ?? [])
-          .map((item) => SavingsGoalTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) =>
+              SavingsGoalTableData.fromJson(item as Map<String, dynamic>))
           .toList();
 
-      final savingsContributionsList = (dataMap['savingsContributions'] as List? ?? [])
-          .map((item) => SavingsContributionTableData.fromJson(item as Map<String, dynamic>))
-          .toList();
+      final savingsContributionsList =
+          (dataMap['savingsContributions'] as List? ?? [])
+              .map((item) => SavingsContributionTableData.fromJson(
+                  item as Map<String, dynamic>))
+              .toList();
 
       final recurringList = (dataMap['recurringTransactions'] as List? ?? [])
-          .map((item) => RecurringTransactionTableData.fromJson(item as Map<String, dynamic>))
+          .map((item) => RecurringTransactionTableData.fromJson(
+              item as Map<String, dynamic>))
           .toList();
 
       final totalRecords = categoriesList.length +

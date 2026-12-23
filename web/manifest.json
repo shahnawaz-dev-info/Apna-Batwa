@@ -1,10 +1,12 @@
 {
     "name": "Apna Batwa - Smart Personal Finance",
     "short_name": "Apna Batwa",
+    "id": ".",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0A1128",
-    "theme_color": "#002D62",
+    "background_color": "#0B0E14",
+    "theme_color": "#0B0E14",
     "description": "Apna Batwa - Offline-first smart personal finance, expense tracking & khata ledger app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
@@ -13,12 +15,14 @@
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-maskable-192.png",

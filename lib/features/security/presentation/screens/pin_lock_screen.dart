@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_translations.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/fintech_bouncing_widget.dart';
 import '../providers/security_providers.dart';
 
 class PinLockScreen extends ConsumerStatefulWidget {
@@ -32,6 +34,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
 
   void _onDigitPressed(String digit) {
     if (_enteredPin.length >= 4) return;
+    HapticFeedback.selectionClick();
     setState(() {
       _errorMessage = null;
       _enteredPin += digit;
@@ -44,6 +47,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
 
   void _onBackspace() {
     if (_enteredPin.isEmpty) return;
+    HapticFeedback.lightImpact();
     setState(() {
       _errorMessage = null;
       _enteredPin = _enteredPin.substring(0, _enteredPin.length - 1);
@@ -53,6 +57,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   Future<void> _verifyPin() async {
     final success = await ref.read(securityProvider.notifier).verifyAndUnlock(_enteredPin);
     if (!success) {
+      HapticFeedback.heavyImpact();
       setState(() {
         _errorMessage = 'Incorrect PIN. Try again.';
         _enteredPin = '';
@@ -73,8 +78,11 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(tr('common_cancel')),
           ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.expenseRed),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              minimumSize: const Size(100, 42),
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(securityProvider.notifier).removePin();
@@ -94,92 +102,97 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppColors.isDark(context);
+    final primary = AppColors.primary(context);
+    final negative = AppColors.negative(context);
     final secState = ref.watch(securityProvider);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : AppColors.backgroundLight,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
           child: Column(
             children: [
               const Spacer(),
-              // Logo Header
               Container(
-                width: 72,
-                height: 72,
+                width: 68,
+                height: 68,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : AppColors.borderLight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primary.withValues(alpha: 0.2),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-                child: Icon(
-                  Icons.lock_rounded,
-                  size: 38,
-                  color: AppColors.primaryBlue,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(19),
+                  child: Image.asset('assets/icon/app_icon.png', fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Apna Batwa',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
-                ),
+                style: AppTypography.screenTitle(AppColors.textPrimary(context)),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 tr('sec_enter_pin_prompt'),
                 style: TextStyle(
-                  fontSize: 15,
-                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  fontSize: 14,
+                  color: AppColors.textSecondary(context),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
-              // PIN Dots Indicator
+              // PIN Dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(4, (index) {
                   final filled = index < _enteredPin.length;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
+                    duration: const Duration(milliseconds: 160),
+                    curve: Curves.easeOutBack,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
-                    width: 18,
-                    height: 18,
+                    width: filled ? 16 : 14,
+                    height: filled ? 16 : 14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: filled
-                          ? AppColors.primaryBlue
-                          : (isDark ? Colors.white24 : Colors.black12),
+                      color: _errorMessage != null
+                          ? negative
+                          : (filled ? primary : Colors.transparent),
                       border: Border.all(
-                        color: filled
-                            ? AppColors.primaryBlue
-                            : (isDark ? Colors.white38 : Colors.black26),
+                        color: _errorMessage != null
+                            ? negative
+                            : (filled ? primary : AppColors.textMuted(context)),
                         width: 2,
                       ),
                     ),
                   );
                 }),
               ),
-
-              // Error Message
               const SizedBox(height: 16),
               SizedBox(
-                height: 24,
+                height: 22,
                 child: _errorMessage != null
                     ? Text(
                         _errorMessage!,
-                        style: const TextStyle(
-                          color: AppColors.expenseRed,
-                          fontSize: 14,
+                        style: TextStyle(
+                          color: negative,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       )
                     : null,
               ),
-
               const Spacer(),
 
               // Numeric Keypad
@@ -189,52 +202,66 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                 itemCount: 12,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  childAspectRatio: 1.5,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.35,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
                 ),
                 itemBuilder: (context, index) {
                   if (index == 9) {
-                    // Biometric / empty button
                     if (secState.isBiometricEnabled && secState.isBiometricSupported) {
-                      return IconButton(
-                        icon: Icon(Icons.fingerprint_rounded, size: 32, color: AppColors.primaryBlue),
-                        onPressed: _tryBiometricUnlock,
+                      return Center(
+                        child: FintechBounce(
+                          onTap: _tryBiometricUnlock,
+                          scaleFactor: 0.9,
+                          child: Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: primary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(Icons.fingerprint_rounded, size: 30, color: primary),
+                          ),
+                        ),
                       );
                     }
                     return const SizedBox.shrink();
                   } else if (index == 10) {
-                    // Number 0
                     return _buildKeypadButton('0', isDark);
                   } else if (index == 11) {
-                    // Backspace
-                    return IconButton(
-                      icon: const Icon(Icons.backspace_outlined, size: 24),
-                      onPressed: _onBackspace,
+                    return Center(
+                      child: FintechBounce(
+                        onTap: _onBackspace,
+                        scaleFactor: 0.9,
+                        child: SizedBox(
+                          width: 64,
+                          height: 64,
+                          child: Icon(
+                            Icons.backspace_outlined,
+                            size: 23,
+                            color: AppColors.textSecondary(context),
+                          ),
+                        ),
+                      ),
                     );
                   } else {
-                    // Numbers 1-9
-                    final number = '${index + 1}';
-                    return _buildKeypadButton(number, isDark);
+                    return _buildKeypadButton('${index + 1}', isDark);
                   }
                 },
               ),
-
-              const SizedBox(height: 20),
-
-              // Forgot PIN / Recovery Button
+              const SizedBox(height: 18),
               TextButton(
                 onPressed: _showForgotPinDialog,
                 child: Text(
                   tr('sec_forgot_pin'),
                   style: TextStyle(
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                    fontSize: 14,
+                    color: AppColors.textSecondary(context),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -243,20 +270,29 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   }
 
   Widget _buildKeypadButton(String number, bool isDark) {
-    return InkWell(
-      onTap: () => _onDigitPressed(number),
-      borderRadius: BorderRadius.circular(36),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          number,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
+    return Center(
+      child: FintechBounce(
+        onTap: () => _onDigitPressed(number),
+        scaleFactor: 0.9,
+        child: Container(
+          width: 68,
+          height: 68,
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            number,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary(context),
+              fontFeatures: AppTypography.tabular,
+            ),
           ),
         ),
       ),
