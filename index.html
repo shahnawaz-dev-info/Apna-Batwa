@@ -7,9 +7,10 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Apna Batwa - Offline-first smart personal finance, expense tracking & khata ledger app.">
-  <meta name="theme-color" content="#002D62">
+  <meta name="theme-color" content="#0B0E14">
 
   <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Apna Batwa">
@@ -25,8 +26,8 @@
     body {
       margin: 0;
       padding: 0;
-      background-color: #0A1128;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0B0E14;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -40,43 +41,45 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      transition: opacity 0.4s ease-out;
+      gap: 16px;
+      transition: opacity 0.35s ease-out;
     }
     .app-logo {
-      width: 88px;
-      height: 88px;
+      width: 80px;
+      height: 80px;
       border-radius: 22px;
-      box-shadow: 0 10px 30px rgba(0, 45, 98, 0.5);
-      animation: pulse 2s infinite ease-in-out;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 42px rgba(59, 130, 246, 0.22);
+      animation: pulse 2.2s infinite ease-in-out;
     }
     .app-title {
-      color: #FFFFFF;
+      color: #F5F7FA;
       font-size: 22px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: -0.4px;
       margin: 0;
     }
     .app-subtitle {
-      color: #8E9AAF;
+      color: #949EB2;
       font-size: 13px;
+      font-weight: 500;
       margin: 0;
     }
     .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid rgba(255, 255, 255, 0.15);
-      border-top-color: #0077FE;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #3B82F6;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-top: 6px;
+      animation: spin 0.75s linear infinite;
+      margin-top: 8px;
     }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+      50% { transform: scale(1.03); }
     }
   </style>
 </head>
@@ -89,13 +92,193 @@
   </div>
 
   <script>
+    (function () {
+      const ua = navigator.userAgent || '';
+      const isIos = /iphone|ipad|ipod/i.test(ua);
+      const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opr/i.test(ua);
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      let deferredPrompt = null;
+      let swRegistration = null;
+      let pendingServerBuild = '';
+
+      const state = {
+        canInstall: false,
+        canShowIosHint: isIos && isSafari && !isStandalone,
+        isInstalled: isStandalone,
+        updateAvailable: false,
+        latestVersion: '',
+      };
+
+      function notifyListeners() {
+        window.dispatchEvent(
+          new CustomEvent('apnabatwa-pwa-state', { detail: { ...state } })
+        );
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!state.isInstalled) {
+          state.canInstall = true;
+          notifyListeners();
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        state.canInstall = false;
+        state.canShowIosHint = false;
+        state.isInstalled = true;
+        notifyListeners();
+      });
+
+      async function promptInstall() {
+        if (!deferredPrompt) return 'unavailable';
+        try {
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          state.canInstall = false;
+          if (choice && choice.outcome === 'accepted') {
+            state.isInstalled = true;
+          }
+          notifyListeners();
+          return (choice && choice.outcome) || 'dismissed';
+        } catch (_) {
+          return 'unavailable';
+        }
+      }
+
+      async function checkForUpdate() {
+        try {
+          if (swRegistration) {
+            swRegistration.update().catch(function () {});
+          }
+
+          const runningBuild = window.__apnaBatwaBuildVersion || '';
+          const ts = Date.now();
+
+          try {
+            const vRes = await fetch('version.json?_sw_bypass=' + ts, { cache: 'no-store' });
+            if (vRes.ok) {
+              const vJson = await vRes.json();
+              if (vJson && vJson.version) {
+                state.latestVersion = vJson.version + (vJson.build_number ? '+' + vJson.build_number : '');
+              }
+            }
+          } catch (_) {}
+
+          const bRes = await fetch('flutter_bootstrap.js?_sw_bypass=' + ts, { cache: 'no-store' });
+          if (!bRes.ok) return false;
+          const text = await bRes.text();
+          const match = text.match(/window\.__apnaBatwaBuildVersion\s*=\s*"([^"]+)"/);
+          const serverBuild = match ? match[1] : '';
+
+          if (
+            runningBuild &&
+            serverBuild &&
+            serverBuild !== runningBuild &&
+            sessionStorage.getItem('apna_reloaded_build') !== serverBuild
+          ) {
+            pendingServerBuild = serverBuild;
+            state.updateAvailable = true;
+            notifyListeners();
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      async function applyUpdate() {
+        try {
+          if (pendingServerBuild) {
+            sessionStorage.setItem('apna_reloaded_build', pendingServerBuild);
+          }
+          if (swRegistration && swRegistration.waiting) {
+            swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_APP_SHELL_CACHE' });
+          }
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(
+              keys
+                .filter(function (k) { return k.indexOf('shell') !== -1; })
+                .map(function (k) { return caches.delete(k); })
+            );
+          }
+        } catch (_) {}
+        window.location.reload();
+      }
+
+      function getStateJson() {
+        return JSON.stringify(state);
+      }
+
+      window.apnaBatwaPwa = {
+        getStateJson: getStateJson,
+        promptInstall: promptInstall,
+        checkForUpdate: checkForUpdate,
+        applyUpdate: applyUpdate,
+      };
+
+      window.apnaBatwaDownloadFile = function (filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType || 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      };
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          const swUrl = new URL('sw.js', document.baseURI).href;
+          navigator.serviceWorker
+            .register(swUrl, { updateViaCache: 'none' })
+            .then(function (reg) {
+              swRegistration = reg;
+              reg.addEventListener('updatefound', function () {
+                const worker = reg.installing;
+                if (!worker) return;
+                worker.addEventListener('statechange', function () {
+                  if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                    state.updateAvailable = true;
+                    notifyListeners();
+                  }
+                });
+              });
+              setTimeout(checkForUpdate, 1500);
+            })
+            .catch(function () {});
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            checkForUpdate();
+          }
+        });
+
+        setInterval(checkForUpdate, 15 * 60 * 1000);
+      }
+    })();
+
     window.addEventListener('flutter-first-frame', function () {
       const loader = document.getElementById('loading-container');
       if (loader) {
         loader.style.opacity = '0';
-        setTimeout(function() {
+        setTimeout(function () {
           loader.remove();
-        }, 400);
+        }, 350);
       }
     });
   </script>
