@@ -7,16 +7,23 @@ import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
 import '../../../../core/providers/dashboard_settings_provider.dart';
 import '../../../../core/providers/navigation_providers.dart';
+import '../../../../core/providers/student_settings_provider.dart';
 import '../../../../core/providers/theme_providers.dart';
+import '../../../../core/services/quick_ledger_helper.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/design_system.dart';
 import '../../../../core/widgets/fintech_bouncing_widget.dart';
+import '../../../../data/local/app_database.dart';
 import '../../../budgets/presentation/providers/budget_providers.dart';
 import '../../../budgets/presentation/screens/budget_management_screen.dart';
+import '../../../campus/presentation/providers/student_providers.dart';
+import '../../../campus/presentation/screens/academic_tasks_screen.dart';
+import '../../../campus/presentation/screens/campus_hub_screen.dart';
 import '../../../expenses/domain/entities/expense_entry.dart';
 import '../../../expenses/presentation/providers/expense_providers.dart';
 import '../../../expenses/presentation/widgets/add_expense_modal.dart';
+import '../../../hostel/presentation/screens/mess_tracker_screen.dart';
 import '../../../income/domain/entities/income_entry.dart';
 import '../../../income/presentation/providers/income_providers.dart';
 import '../../../income/presentation/widgets/add_income_modal.dart';
@@ -25,8 +32,11 @@ import '../../../more/presentation/screens/settings/dashboard_settings_screen.da
 import '../../../onboarding/presentation/widgets/whats_new_modal.dart';
 import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
+import '../../../reports/presentation/screens/reports_screen.dart';
 import '../../../savings/presentation/providers/savings_providers.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
+import '../../../student_finance/presentation/screens/student_fees_screen.dart';
+import '../../../student_finance/presentation/widgets/sms_parser_modal.dart';
 import '../../../transactions/presentation/widgets/bank_receipt_modal.dart';
 import '../providers/dashboard_providers.dart';
 import 'virtual_card_screen.dart';
@@ -144,6 +154,44 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
+  void _showAllowanceOverrideDialog(BuildContext context, int currentCents) {
+    final ctrl = TextEditingController(
+      text: currentCents > 0 ? CurrencyFormatter.centsToInputString(currentCents) : '',
+    );
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Monthly Pocket Budget Limit'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Fixed Monthly Budget (Rs.)',
+            hintText: 'Leave 0 to auto-use monthly Income',
+            prefixText: 'Rs. ',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size(88, 42)),
+            onPressed: () async {
+              final cents = CurrencyFormatter.parseToCents(ctrl.text);
+              await ref
+                  .read(studentSettingsProvider.notifier)
+                  .setMonthlyAllowanceOverride(cents);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
@@ -164,6 +212,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final recentTransactions = ref.watch(recentTransactionsProvider);
     final momTrend = ref.watch(momExpenseTrendProvider);
     final isHidden = ref.watch(isBalanceHiddenProvider);
+    final safeToSpend = ref.watch(dailySafeToSpendProvider);
+    final messSummary = ref.watch(currentMonthMessSummaryProvider);
+    final unpaidFeesCents = ref.watch(totalUnpaidFeesCentsProvider);
+    final upcomingTasks = ref.watch(watchAcademicTasksProvider).maybeWhen(
+          data: (l) => l.where((t) => !t.isCompleted).toList(),
+          orElse: () => <AcademicTaskTableData>[],
+        );
+    final studentSettings = ref.watch(studentSettingsProvider);
 
     final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
     final isHomeTab = ref.watch(selectedMainTabProvider) == 0;
@@ -271,6 +327,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ],
                         ),
                       ),
+                      AppHeaderIconButton(
+                        icon: Icons.pie_chart_outline_rounded,
+                        tooltip: tr('tab_reports'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ReportsScreen()),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       AppHeaderIconButton(
                         icon: Icons.tune_rounded,
                         tooltip: tr('settings_dashboard_title'),
@@ -394,14 +459,192 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 icon: Icons.pie_chart_rounded,
                                 label: tr('tab_reports'),
                                 color: AppColors.textPrimary(context),
-                                onTap: () =>
-                                    ref.read(selectedMainTabProvider.notifier).state = 3,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ReportsScreen()),
+                                ),
                               ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 22),
+
+                  // 3b. Daily Safe-to-Spend Student Card
+                  if (dashSettings.showSafeToSpend && dashSettings.enableStudentFinancePack) ...[
+                    AppSurfaceCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      color: (safeToSpend.isOverDailyLimit ? negative : primary)
+                          .withValues(alpha: isDark ? 0.14 : 0.08),
+                      borderColor: (safeToSpend.isOverDailyLimit ? negative : primary)
+                          .withValues(alpha: 0.24),
+                      onTap: () => _showAllowanceOverrideDialog(
+                        context,
+                        studentSettings.monthlyAllowanceOverrideCents,
+                      ),
+                      child: Row(
+                        children: [
+                          AppIconBadge(
+                            icon: Icons.today_rounded,
+                            color: safeToSpend.isOverDailyLimit ? negative : positive,
+                            size: 40,
+                            iconSize: 20,
+                            circle: true,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'AAJ KI SAFE-TO-SPEND LIMIT (${safeToSpend.remainingDaysInMonth}d LEFT)',
+                                  style: AppTypography.microLabel(
+                                    safeToSpend.isOverDailyLimit ? negative : primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  isHidden
+                                      ? 'Rs. •••• / day'
+                                      : '${CurrencyFormatter.formatCents(safeToSpend.todayRemainingCents)} left today (Daily cap: ${CurrencyFormatter.formatCents(safeToSpend.dailyLimitCents)})',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 16,
+                            color: AppColors.textMuted(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  // 3c. 1-Tap Student Quick Expense Chips + SMS Auto-Catch
+                  if (dashSettings.showQuickChips && dashSettings.enableStudentFinancePack) ...[
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ActionChip(
+                            avatar: Icon(Icons.sms_outlined, size: 16, color: primary),
+                            label: const Text('SMS Auto-Catch'),
+                            onPressed: () => SmsParserModal.show(context),
+                          ),
+                          const SizedBox(width: 8),
+                          ...[
+                            ('Chai Rs.80', 8000, 'Snacks', Icons.local_cafe_outlined),
+                            ('Notes Rs.150', 15000, 'Education', Icons.print_outlined),
+                            ('Ride Rs.100', 10000, 'Transport', Icons.directions_bike_outlined),
+                            ('Canteen Rs.200', 20000, 'Food', Icons.fastfood_outlined),
+                          ].map(
+                            (chip) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ActionChip(
+                                avatar: Icon(chip.$4, size: 15, color: negative),
+                                label: Text(chip.$1),
+                                onPressed: () async {
+                                  await QuickLedgerHelper.addQuickExpense(
+                                    ref,
+                                    amountCents: chip.$2,
+                                    categoryName: chip.$3,
+                                    note: 'Quick Tap: ${chip.$1}',
+                                  );
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Logged ${chip.$1} (${chip.$3})'),
+                                        backgroundColor: positive,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  // 3d. Campus & Hostel Glance Strip
+                  if (dashSettings.showCampusGlance && dashSettings.anyStudentPackEnabled) ...[
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          if (dashSettings.enableHostelPack)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: FintechBounce(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const MessTrackerScreen()),
+                                ),
+                                child: AppStatusPill(
+                                  icon: Icons.restaurant_rounded,
+                                  label:
+                                      'Mess: ${isHidden ? "••••" : CurrencyFormatter.formatCents(messSummary.estimatedBillCents)}',
+                                  color: primary,
+                                ),
+                              ),
+                            ),
+                          if (dashSettings.enableCampusPack)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: FintechBounce(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const AcademicTasksScreen()),
+                                ),
+                                child: AppStatusPill(
+                                  icon: Icons.event_note_rounded,
+                                  label: '${upcomingTasks.length} Upcoming Exams/Tasks',
+                                  color: warning,
+                                ),
+                              ),
+                            ),
+                          if (dashSettings.enableStudentFinancePack)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: FintechBounce(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const StudentFeesScreen()),
+                                ),
+                                child: AppStatusPill(
+                                  icon: Icons.school_outlined,
+                                  label:
+                                      'Fees Due: ${isHidden ? "••••" : CurrencyFormatter.formatCents(unpaidFeesCents)}',
+                                  color: unpaidFeesCents > 0 ? negative : positive,
+                                ),
+                              ),
+                            ),
+                          FintechBounce(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const CampusHubScreen()),
+                            ),
+                            child: AppStatusPill(
+                              icon: Icons.apps_rounded,
+                              label: 'All Campus Tools',
+                              color: primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
 
                   // 4. Configurable Summary Cards
                   if (dashSettings.showIncomeExpenseCards) ...[

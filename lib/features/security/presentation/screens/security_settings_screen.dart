@@ -139,6 +139,68 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     );
   }
 
+  void _onConfigureDecoyPin() {
+    final controller = TextEditingController();
+    String? errorText;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Set Friend Decoy PIN'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Jab koi dost aap se phone maange to yeh secondary 4-digit PIN daal kar unlock karein — balances automatically hide (Rs. ••••••) ho jayen ge.',
+                  style: TextStyle(fontSize: 12.5, height: 1.4),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  maxLength: 4,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    hintText: '4-digit Decoy PIN',
+                    errorText: errorText,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(ref.read(translationsProvider)('common_cancel')),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(minimumSize: const Size(92, 42)),
+                onPressed: () async {
+                  final pin = controller.text.trim();
+                  if (pin.length != 4 || int.tryParse(pin) == null) {
+                    setDialogState(() => errorText = 'Enter 4 digits');
+                    return;
+                  }
+                  await ref.read(securityProvider.notifier).setDecoyPin(pin);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (mounted) {
+                    ScaffoldMessenger.of(this.context).showSnackBar(
+                      const SnackBar(content: Text('Friend Decoy PIN enabled!')),
+                    );
+                  }
+                },
+                child: const Text('Save PIN'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tr = ref.watch(translationsProvider);
@@ -233,7 +295,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
 
           if (secState.isPinSet) ...[
             const SizedBox(height: 22),
-            const AppGroupLabel('Biometrics & Auto-Lock'),
+            const AppGroupLabel('Biometrics, Decoy & Auto-Lock'),
             SettingsGroupCard(
               children: [
                 SettingsToggleRow(
@@ -251,6 +313,23 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                         .setBiometricEnabled(val);
                   },
                 ),
+                SettingsDrillRow(
+                  icon: Icons.visibility_off_outlined,
+                  iconColor: primary,
+                  title: 'Friend Privacy / Decoy PIN',
+                  subtitle: secState.isDecoyPinSet
+                      ? 'Active · Unlocks with balances hidden'
+                      : 'Optional 2nd PIN when friends use your phone',
+                  valueText: secState.isDecoyPinSet ? 'SET' : 'OFF',
+                  onTap: _onConfigureDecoyPin,
+                ),
+                if (secState.isDecoyPinSet)
+                  SettingsDrillRow(
+                    icon: Icons.no_encryption_outlined,
+                    iconColor: negative,
+                    title: 'Remove Decoy PIN',
+                    onTap: () => ref.read(securityProvider.notifier).removeDecoyPin(),
+                  ),
                 SettingsDrillRow(
                   icon: Icons.timer_outlined,
                   iconColor: const Color(0xFF4F46E5),

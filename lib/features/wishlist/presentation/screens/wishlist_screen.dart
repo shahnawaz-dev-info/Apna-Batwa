@@ -24,6 +24,33 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
   String _wishlistSearchQuery = '';
   String _purchaseSearchQuery = '';
 
+  Future<void> _addHostelRationPack() async {
+    final repo = ref.read(wishlistRepositoryProvider);
+    const pack = [
+      ('Tea / Sugar / Biscuits (Chai)', 120000, 'Food', WishlistPriority.high),
+      ('Bath Soap / Toothpaste / Surf', 95000, 'Hostel/Rent', WishlistPriority.high),
+      ('Registers / Pens / Photocopies', 80000, 'Education', WishlistPriority.medium),
+      ('Snacks & Instant Noodles', 75000, 'Snacks', WishlistPriority.low),
+    ];
+    for (final entry in pack) {
+      await repo.addWishlistItem(
+        name: entry.$1,
+        priceCents: entry.$2,
+        category: entry.$3,
+        priority: entry.$4,
+        notes: 'Hostel Monthly Ration Preset',
+      );
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('4 Hostel Ration & Stationery items added!'),
+          backgroundColor: AppColors.positive(context),
+        ),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +71,13 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with SingleTick
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('wishlist_title')),
+        actions: [
+          TextButton.icon(
+            onPressed: _addHostelRationPack,
+            icon: const Icon(Icons.shopping_basket_outlined, size: 17),
+            label: const Text('Hostel Ration'),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppColors.primaryBlue,

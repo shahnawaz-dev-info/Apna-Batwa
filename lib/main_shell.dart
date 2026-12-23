@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/localization/app_translations.dart';
+import 'core/providers/dashboard_settings_provider.dart';
 import 'core/providers/navigation_providers.dart';
 import 'core/theme/colors.dart';
 import 'core/widgets/fintech_bouncing_widget.dart';
 import 'core/widgets/pwa_prompt_banner.dart';
+import 'features/campus/presentation/screens/campus_hub_screen.dart';
 import 'features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'features/khata/presentation/screens/khata_screen.dart';
 import 'features/more/presentation/screens/more_screen.dart';
@@ -16,20 +18,22 @@ import 'features/transactions/presentation/screens/transactions_screen.dart';
 class MainShell extends ConsumerWidget {
   const MainShell({super.key});
 
-  static const List<Widget> _screens = [
-    DashboardScreen(),
-    TransactionsScreen(),
-    KhataScreen(),
-    ReportsScreen(),
-    SettingsScreen(),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = ref.watch(selectedMainTabProvider);
     final isDark = AppColors.isDark(context);
     final tr = ref.watch(translationsProvider);
     final primary = AppColors.primary(context);
+    final dashSettings = ref.watch(dashboardSettingsProvider);
+    final showCampusTab = dashSettings.anyStudentPackEnabled;
+
+    final screens = [
+      const DashboardScreen(),
+      const TransactionsScreen(),
+      const KhataScreen(),
+      if (showCampusTab) const CampusHubScreen() else const ReportsScreen(),
+      const SettingsScreen(),
+    ];
 
     final tabs = [
       _TabItem(
@@ -47,11 +51,18 @@ class MainShell extends ConsumerWidget {
         unselectedIcon: Icons.menu_book_outlined,
         label: tr('tab_khata'),
       ),
-      _TabItem(
-        icon: Icons.pie_chart_rounded,
-        unselectedIcon: Icons.pie_chart_outline_rounded,
-        label: tr('tab_reports'),
-      ),
+      if (showCampusTab)
+        const _TabItem(
+          icon: Icons.school_rounded,
+          unselectedIcon: Icons.school_outlined,
+          label: 'Campus',
+        )
+      else
+        _TabItem(
+          icon: Icons.pie_chart_rounded,
+          unselectedIcon: Icons.pie_chart_outline_rounded,
+          label: tr('tab_reports'),
+        ),
       _TabItem(
         icon: Icons.settings_rounded,
         unselectedIcon: Icons.settings_outlined,
@@ -65,7 +76,7 @@ class MainShell extends ConsumerWidget {
         children: [
           IndexedStack(
             index: currentIndex,
-            children: _screens,
+            children: screens,
           ),
           const Positioned(
             top: 0,

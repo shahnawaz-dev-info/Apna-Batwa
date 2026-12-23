@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/services/security_service.dart';
 
 class SecurityState {
   final bool isLocked;
   final bool isPinSet;
+  final bool isDecoyPinSet;
+  final bool isDecoyMode;
   final bool isBiometricSupported;
   final bool isBiometricEnabled;
   final String autoLockDuration;
@@ -13,6 +16,8 @@ class SecurityState {
   const SecurityState({
     this.isLocked = false,
     this.isPinSet = false,
+    this.isDecoyPinSet = false,
+    this.isDecoyMode = false,
     this.isBiometricSupported = false,
     this.isBiometricEnabled = false,
     this.autoLockDuration = 'After 1 minute',
@@ -22,6 +27,8 @@ class SecurityState {
   SecurityState copyWith({
     bool? isLocked,
     bool? isPinSet,
+    bool? isDecoyPinSet,
+    bool? isDecoyMode,
     bool? isBiometricSupported,
     bool? isBiometricEnabled,
     String? autoLockDuration,
@@ -30,6 +37,8 @@ class SecurityState {
     return SecurityState(
       isLocked: isLocked ?? this.isLocked,
       isPinSet: isPinSet ?? this.isPinSet,
+      isDecoyPinSet: isDecoyPinSet ?? this.isDecoyPinSet,
+      isDecoyMode: isDecoyMode ?? this.isDecoyMode,
       isBiometricSupported: isBiometricSupported ?? this.isBiometricSupported,
       isBiometricEnabled: isBiometricEnabled ?? this.isBiometricEnabled,
       autoLockDuration: autoLockDuration ?? this.autoLockDuration,
@@ -39,7 +48,8 @@ class SecurityState {
 }
 
 class SecurityNotifier extends StateNotifier<SecurityState> {
-  SecurityNotifier() : super(const SecurityState()) {
+  final Ref _ref;
+  SecurityNotifier(this._ref) : super(const SecurityState()) {
     init();
   }
 
@@ -47,12 +57,14 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
 
   Future<void> init() async {
     final pinSet = await _service.isPinSet();
+    final decoySet = await _service.isDecoyPinSet();
     final bioSupported = await _service.canCheckBiometrics();
     final bioEnabled = await _service.isBiometricEnabled();
     final autoLock = await _service.getAutoLockDuration();
 
     state = state.copyWith(
       isPinSet: pinSet,
+      isDecoyPinSet: decoySet,
       isBiometricSupported: bioSupported,
       isBiometricEnabled: bioEnabled,
       autoLockDuration: autoLock,
@@ -63,7 +75,13 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
   Future<bool> verifyAndUnlock(String pin) async {
     final valid = await _service.verifyPin(pin);
     if (valid) {
-      state = state.copyWith(isLocked: false);
+      state = state.copyWith(isLocked: false, isDecoyMode: false);
+      return true;
+    }
+    final validDecoy = await _service.verifyDecoyPin(pin);
+    if (validDecoy) {
+      await _ref.read(isBalanceHiddenProvider.notifier).setHidden(true);
+      state = state.copyWith(isLocked: false, isDecoyMode: true);
       return true;
     }
     return false;
@@ -73,7 +91,7 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
     if (!state.isBiometricEnabled || !state.isBiometricSupported) return false;
     final success = await _service.authenticateWithBiometrics();
     if (success) {
-      state = state.copyWith(isLocked: false);
+      state = state.copyWith(isLocked: false, isDecoyMode: false);
       return true;
     }
     return false;
@@ -84,9 +102,23 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
     await init();
   }
 
+  Future<void> setDecoyPin(String pin) async {
+    await _service.setDecoyPin(pin);
+    state = state.copyWith(isDecoyPinSet: true);
+  }
+
+  Future<void> removeDecoyPin() async {
+    await _service.removeDecoyPin();
+    state = state.copyWith(isDecoyPinSet: false, isDecoyMode: false);
+  }
+
   Future<void> removePin() async {
     await _service.removePin();
-    state = state.copyWith(isLocked: false);
+    state = state.copyWith(
+      isLocked: false,
+      isDecoyPinSet: false,
+      isDecoyMode: false,
+    );
     await init();
   }
 
@@ -139,5 +171,5 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
 }
 
 final securityProvider = StateNotifierProvider<SecurityNotifier, SecurityState>((ref) {
-  return SecurityNotifier();
+  return SecurityNotifier(ref);
 });

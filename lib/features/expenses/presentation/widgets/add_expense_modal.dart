@@ -1,11 +1,16 @@
+import 'dart:convert';
+import 'package:drift/drift.dart' show Value;
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/database_provider.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/id_generator.dart';
+import '../../../../data/local/app_database.dart';
 import '../../domain/entities/expense_entry.dart';
 import '../providers/expense_providers.dart';
 import '../../../../core/services/notification_service.dart';
@@ -43,6 +48,9 @@ class _AddExpenseModalState extends ConsumerState<AddExpenseModal> {
   bool _isSubmitting = false;
   bool _isRecurring = false;
   RecurringFrequency _recurringFrequency = RecurringFrequency.monthly;
+  String? _receiptFileName;
+  String? _receiptBase64;
+  String? _receiptMime;
 
   @override
   void initState() {
@@ -55,6 +63,28 @@ class _AddExpenseModalState extends ConsumerState<AddExpenseModal> {
     _selectedCategoryId = entry?.categoryId;
     _selectedPaymentMethod = entry?.paymentMethod;
     _selectedDate = entry?.date ?? DateTime.now();
+  }
+
+  Future<void> _pickReceiptFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        withData: true,
+      );
+      if (result != null && result.files.isNotEmpty) {
+        final f = result.files.first;
+        if (f.bytes != null) {
+          setState(() {
+            _receiptFileName = f.name;
+            _receiptBase64 = base64Encode(f.bytes!);
+            _receiptMime = f.extension?.toLowerCase() == 'pdf'
+                ? 'application/pdf'
+                : 'image/${f.extension ?? 'png'}';
+          });
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -128,6 +158,22 @@ class _AddExpenseModalState extends ConsumerState<AddExpenseModal> {
         );
         await repo.addExpense(newEntry);
         createdEntry = newEntry;
+
+        if (_receiptBase64 != null) {
+          await ref.read(databaseProvider).insertStudentDocument(
+                StudentDocumentsCompanion.insert(
+                  id: IdGenerator.generate(),
+                  title: 'Receipt · ${category.name} (${CurrencyFormatter.formatCents(amountCents)})',
+                  docType: 'receipt',
+                  note: Value(newEntry.note),
+                  fileName: Value(_receiptFileName),
+                  mimeType: Value(_receiptMime),
+                  fileBytesBase64: Value(_receiptBase64),
+                  linkedTransactionId: Value(newEntry.id),
+                  createdAt: now,
+                ),
+              );
+        }
 
         if (_isRecurring) {
           final recRepo = ref.read(recurringRepositoryProvider);
@@ -389,7 +435,23 @@ class _AddExpenseModalState extends ConsumerState<AddExpenseModal> {
                 ),
               ),
               if (!isEdit) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: _pickReceiptFile,
+                  icon: Icon(
+                    _receiptFileName != null
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.attach_file_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _receiptFileName != null
+                        ? 'Attached: $_receiptFileName (Saved to Vault)'
+                        : 'Attach Bill / Challan Photo (Optional)',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(tr('expense_make_recurring'), style: const TextStyle(fontWeight: FontWeight.bold)),

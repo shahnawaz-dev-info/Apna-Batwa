@@ -19,6 +19,17 @@ part 'app_database.g.dart';
   SavingsGoals,
   SavingsContributions,
   RecurringTransactions,
+  StudentDocuments,
+  StudentCourses,
+  AcademicTasks,
+  MessMealLogs,
+  BillSplits,
+  BillSplitParticipants,
+  KametiGroups,
+  StudentFees,
+  TuitionStudents,
+  BorrowedItems,
+  StudyHabits,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
@@ -26,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -151,6 +162,19 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await m.addColumn(persons, persons.phoneNumber);
+          }
+          if (from < 7) {
+            await m.createTable(studentDocuments);
+            await m.createTable(studentCourses);
+            await m.createTable(academicTasks);
+            await m.createTable(messMealLogs);
+            await m.createTable(billSplits);
+            await m.createTable(billSplitParticipants);
+            await m.createTable(kametiGroups);
+            await m.createTable(studentFees);
+            await m.createTable(tuitionStudents);
+            await m.createTable(borrowedItems);
+            await m.createTable(studyHabits);
           }
         },
       );
@@ -404,6 +428,188 @@ class AppDatabase extends _$AppDatabase {
   Future<int> deleteRecurringTransaction(String id) =>
       (delete(recurringTransactions)..where((t) => t.id.equals(id))).go();
 
+  // Student Documents Vault Operations
+  Stream<List<StudentDocumentTableData>> watchAllStudentDocuments() =>
+      (select(studentDocuments)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .watch();
+  Future<List<StudentDocumentTableData>> getAllStudentDocuments() =>
+      (select(studentDocuments)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertStudentDocument(StudentDocumentsCompanion entry) =>
+      into(studentDocuments).insert(entry);
+  Future<bool> updateStudentDocument(StudentDocumentsCompanion entry) =>
+      update(studentDocuments).replace(entry);
+  Future<int> deleteStudentDocument(String id) =>
+      (delete(studentDocuments)..where((t) => t.id.equals(id))).go();
+
+  // Student Courses (Attendance, Timetable & GPA) Operations
+  Stream<List<StudentCourseTableData>> watchAllStudentCourses() =>
+      (select(studentCourses)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
+          .watch();
+  Future<List<StudentCourseTableData>> getAllStudentCourses() =>
+      (select(studentCourses)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
+          .get();
+  Future<int> insertStudentCourse(StudentCoursesCompanion entry) =>
+      into(studentCourses).insert(entry);
+  Future<bool> updateStudentCourse(StudentCoursesCompanion entry) =>
+      update(studentCourses).replace(entry);
+  Future<int> deleteStudentCourse(String id) =>
+      (delete(studentCourses)..where((t) => t.id.equals(id))).go();
+
+  // Academic Tasks (Exams, Assignments, Quizzes, Viva) Operations
+  Stream<List<AcademicTaskTableData>> watchAllAcademicTasks() =>
+      (select(academicTasks)
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.isCompleted, mode: OrderingMode.asc),
+              (t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc),
+            ]))
+          .watch();
+  Future<List<AcademicTaskTableData>> getAllAcademicTasks() =>
+      (select(academicTasks)
+            ..orderBy([(t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc)]))
+          .get();
+  Future<int> insertAcademicTask(AcademicTasksCompanion entry) =>
+      into(academicTasks).insert(entry);
+  Future<bool> updateAcademicTask(AcademicTasksCompanion entry) =>
+      update(academicTasks).replace(entry);
+  Future<int> deleteAcademicTask(String id) =>
+      (delete(academicTasks)..where((t) => t.id.equals(id))).go();
+
+  // Mess Meal Logs Operations
+  Stream<List<MessMealLogTableData>> watchAllMessMealLogs() =>
+      (select(messMealLogs)
+            ..orderBy([(t) => OrderingTerm(expression: t.mealDate, mode: OrderingMode.desc)]))
+          .watch();
+  Future<List<MessMealLogTableData>> getAllMessMealLogs() =>
+      (select(messMealLogs)
+            ..orderBy([(t) => OrderingTerm(expression: t.mealDate, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> upsertMessMealLog(MessMealLogsCompanion entry) =>
+      into(messMealLogs).insertOnConflictUpdate(entry);
+  Future<int> deleteMessMealLog(String id) =>
+      (delete(messMealLogs)..where((t) => t.id.equals(id))).go();
+
+  // Bill Splits & Participants Operations
+  Stream<List<BillSplitTableData>> watchAllBillSplits() =>
+      (select(billSplits)
+            ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+          .watch();
+  Future<List<BillSplitTableData>> getAllBillSplits() =>
+      (select(billSplits)
+            ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertBillSplit(BillSplitsCompanion entry) =>
+      into(billSplits).insert(entry);
+  Future<bool> updateBillSplit(BillSplitsCompanion entry) =>
+      update(billSplits).replace(entry);
+  Future<int> deleteBillSplit(String id) async {
+    await (delete(billSplitParticipants)..where((t) => t.splitId.equals(id))).go();
+    return (delete(billSplits)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<BillSplitParticipantTableData>> watchAllBillSplitParticipants() =>
+      select(billSplitParticipants).watch();
+  Future<List<BillSplitParticipantTableData>> getAllBillSplitParticipants() =>
+      select(billSplitParticipants).get();
+  Stream<List<BillSplitParticipantTableData>> watchParticipantsForSplit(String splitId) =>
+      (select(billSplitParticipants)..where((t) => t.splitId.equals(splitId))).watch();
+  Future<int> insertBillSplitParticipant(BillSplitParticipantsCompanion entry) =>
+      into(billSplitParticipants).insert(entry);
+  Future<bool> updateBillSplitParticipant(BillSplitParticipantsCompanion entry) =>
+      update(billSplitParticipants).replace(entry);
+  Future<int> deleteBillSplitParticipant(String id) =>
+      (delete(billSplitParticipants)..where((t) => t.id.equals(id))).go();
+
+  // Kameti Groups Operations
+  Stream<List<KametiGroupTableData>> watchAllKametiGroups() =>
+      (select(kametiGroups)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .watch();
+  Future<List<KametiGroupTableData>> getAllKametiGroups() =>
+      (select(kametiGroups)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertKametiGroup(KametiGroupsCompanion entry) =>
+      into(kametiGroups).insert(entry);
+  Future<bool> updateKametiGroup(KametiGroupsCompanion entry) =>
+      update(kametiGroups).replace(entry);
+  Future<int> deleteKametiGroup(String id) =>
+      (delete(kametiGroups)..where((t) => t.id.equals(id))).go();
+
+  // Student Fees & Trial Alerts Operations
+  Stream<List<StudentFeeTableData>> watchAllStudentFees() =>
+      (select(studentFees)
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.isPaid, mode: OrderingMode.asc),
+              (t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc),
+            ]))
+          .watch();
+  Future<List<StudentFeeTableData>> getAllStudentFees() =>
+      (select(studentFees)
+            ..orderBy([(t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc)]))
+          .get();
+  Future<int> insertStudentFee(StudentFeesCompanion entry) =>
+      into(studentFees).insert(entry);
+  Future<bool> updateStudentFee(StudentFeesCompanion entry) =>
+      update(studentFees).replace(entry);
+  Future<int> deleteStudentFee(String id) =>
+      (delete(studentFees)..where((t) => t.id.equals(id))).go();
+
+  // Tuition Students Operations
+  Stream<List<TuitionStudentTableData>> watchAllTuitionStudents() =>
+      (select(tuitionStudents)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .watch();
+  Future<List<TuitionStudentTableData>> getAllTuitionStudents() =>
+      (select(tuitionStudents)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertTuitionStudent(TuitionStudentsCompanion entry) =>
+      into(tuitionStudents).insert(entry);
+  Future<bool> updateTuitionStudent(TuitionStudentsCompanion entry) =>
+      update(tuitionStudents).replace(entry);
+  Future<int> deleteTuitionStudent(String id) =>
+      (delete(tuitionStudents)..where((t) => t.id.equals(id))).go();
+
+  // Borrowed Physical Items Operations
+  Stream<List<BorrowedItemTableData>> watchAllBorrowedItems() =>
+      (select(borrowedItems)
+            ..orderBy([
+              (t) => OrderingTerm(expression: t.isReturned, mode: OrderingMode.asc),
+              (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            ]))
+          .watch();
+  Future<List<BorrowedItemTableData>> getAllBorrowedItems() =>
+      (select(borrowedItems)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)]))
+          .get();
+  Future<int> insertBorrowedItem(BorrowedItemsCompanion entry) =>
+      into(borrowedItems).insert(entry);
+  Future<bool> updateBorrowedItem(BorrowedItemsCompanion entry) =>
+      update(borrowedItems).replace(entry);
+  Future<int> deleteBorrowedItem(String id) =>
+      (delete(borrowedItems)..where((t) => t.id.equals(id))).go();
+
+  // Study Habits & Daily Routine Operations
+  Stream<List<StudyHabitTableData>> watchAllStudyHabits() =>
+      (select(studyHabits)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
+          .watch();
+  Future<List<StudyHabitTableData>> getAllStudyHabits() =>
+      (select(studyHabits)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
+          .get();
+  Future<int> insertStudyHabit(StudyHabitsCompanion entry) =>
+      into(studyHabits).insert(entry);
+  Future<bool> updateStudyHabit(StudyHabitsCompanion entry) =>
+      update(studyHabits).replace(entry);
+  Future<int> deleteStudyHabit(String id) =>
+      (delete(studyHabits)..where((t) => t.id.equals(id))).go();
+
   // Backup & Restore Helper Operations
   Future<List<BorrowedRecordTableData>> getAllBorrowedRecords() => select(borrowedRecords).get();
   Future<List<LentRecordTableData>> getAllLentRecords() => select(lentRecords).get();
@@ -423,6 +629,17 @@ class AppDatabase extends _$AppDatabase {
     required List<SavingsGoalTableData> savingsGoalsList,
     required List<SavingsContributionTableData> savingsContributionsList,
     required List<RecurringTransactionTableData> recurringList,
+    List<StudentDocumentTableData> studentDocumentsList = const [],
+    List<StudentCourseTableData> studentCoursesList = const [],
+    List<AcademicTaskTableData> academicTasksList = const [],
+    List<MessMealLogTableData> messMealLogsList = const [],
+    List<BillSplitTableData> billSplitsList = const [],
+    List<BillSplitParticipantTableData> billSplitParticipantsList = const [],
+    List<KametiGroupTableData> kametiGroupsList = const [],
+    List<StudentFeeTableData> studentFeesList = const [],
+    List<TuitionStudentTableData> tuitionStudentsList = const [],
+    List<BorrowedItemTableData> borrowedItemsList = const [],
+    List<StudyHabitTableData> studyHabitsList = const [],
   }) async {
     await transaction(() async {
       // 1. Clear existing data in reverse dependency order
@@ -439,6 +656,17 @@ class AppDatabase extends _$AppDatabase {
       await delete(savingsGoals).go();
       await delete(recurringTransactions).go();
       await delete(categories).go();
+      await delete(billSplitParticipants).go();
+      await delete(billSplits).go();
+      await delete(studentDocuments).go();
+      await delete(studentCourses).go();
+      await delete(academicTasks).go();
+      await delete(messMealLogs).go();
+      await delete(kametiGroups).go();
+      await delete(studentFees).go();
+      await delete(tuitionStudents).go();
+      await delete(borrowedItems).go();
+      await delete(studyHabits).go();
 
       // 2. Re-insert all restored records
       for (final item in categoriesList) {
@@ -479,6 +707,39 @@ class AppDatabase extends _$AppDatabase {
       }
       for (final item in recurringList) {
         await into(recurringTransactions).insert(item);
+      }
+      for (final item in studentDocumentsList) {
+        await into(studentDocuments).insert(item);
+      }
+      for (final item in studentCoursesList) {
+        await into(studentCourses).insert(item);
+      }
+      for (final item in academicTasksList) {
+        await into(academicTasks).insert(item);
+      }
+      for (final item in messMealLogsList) {
+        await into(messMealLogs).insert(item);
+      }
+      for (final item in billSplitsList) {
+        await into(billSplits).insert(item);
+      }
+      for (final item in billSplitParticipantsList) {
+        await into(billSplitParticipants).insert(item);
+      }
+      for (final item in kametiGroupsList) {
+        await into(kametiGroups).insert(item);
+      }
+      for (final item in studentFeesList) {
+        await into(studentFees).insert(item);
+      }
+      for (final item in tuitionStudentsList) {
+        await into(tuitionStudents).insert(item);
+      }
+      for (final item in borrowedItemsList) {
+        await into(borrowedItems).insert(item);
+      }
+      for (final item in studyHabitsList) {
+        await into(studyHabits).insert(item);
       }
     });
   }

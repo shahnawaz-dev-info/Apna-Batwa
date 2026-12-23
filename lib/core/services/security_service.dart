@@ -12,6 +12,7 @@ class SecurityService {
   final _localAuth = LocalAuthentication();
 
   static const String _pinHashKey = 'security_pin_hash_v1';
+  static const String _decoyPinHashKey = 'security_decoy_pin_hash_v1';
   static const String _biometricEnabledKey = 'security_biometric_enabled_v1';
   static const String _autoLockDurationKey = 'security_auto_lock_duration_v1';
   static const String _salt = 'apna_batwa_secure_salt_2026_v1';
@@ -35,6 +36,25 @@ class SecurityService {
     return storedHash == _hashPin(pin);
   }
 
+  Future<bool> isDecoyPinSet() async {
+    final hash = await _secureStorage.read(key: _decoyPinHashKey);
+    return hash != null && hash.isNotEmpty;
+  }
+
+  Future<bool> verifyDecoyPin(String pin) async {
+    final storedHash = await _secureStorage.read(key: _decoyPinHashKey);
+    if (storedHash == null) return false;
+    return storedHash == _hashPin(pin);
+  }
+
+  Future<void> setDecoyPin(String pin) async {
+    await _secureStorage.write(key: _decoyPinHashKey, value: _hashPin(pin));
+  }
+
+  Future<void> removeDecoyPin() async {
+    await _secureStorage.delete(key: _decoyPinHashKey);
+  }
+
   Future<void> setPin(String pin) async {
     final hash = _hashPin(pin);
     await _secureStorage.write(key: _pinHashKey, value: hash);
@@ -48,6 +68,7 @@ class SecurityService {
 
   Future<void> removePin() async {
     await _secureStorage.delete(key: _pinHashKey);
+    await _secureStorage.delete(key: _decoyPinHashKey);
     await setBiometricEnabled(false);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_autoLockDurationKey, 'Never');

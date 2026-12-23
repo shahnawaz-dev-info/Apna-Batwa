@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_translations.dart';
+import '../../../../core/providers/student_settings_provider.dart';
 import '../../../../core/providers/theme_providers.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/formatters.dart';
@@ -437,6 +438,9 @@ class VirtualCardScreen extends ConsumerWidget {
               ),
             ],
           ),
+
+          const SizedBox(height: 24),
+          _EmergencyStudentCardSection(),
         ],
       ),
     );
@@ -476,6 +480,205 @@ class VirtualCardScreen extends ConsumerWidget {
               Navigator.pop(ctx);
             },
             child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmergencyStudentCardSection extends ConsumerWidget {
+  void _showEditEmergencyModal(BuildContext context, WidgetRef ref, StudentSettingsState st) {
+    final uniCtrl = TextEditingController(text: st.universityName);
+    final rollCtrl = TextEditingController(text: st.rollNumber);
+    final roomCtrl = TextEditingController(text: st.hostelRoom);
+    final eNameCtrl = TextEditingController(text: st.emergencyContactName);
+    final ePhoneCtrl = TextEditingController(text: st.emergencyContactPhone);
+    String blood = st.bloodGroup.isEmpty ? 'O+' : st.bloodGroup;
+    const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setModalState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            4,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppModalHeader(
+                  title: 'Emergency Hostelite & Student ID',
+                  subtitle: 'Saved offline with your Virtual Card',
+                  icon: Icons.emergency_outlined,
+                  iconColor: AppColors.negative(ctx),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: uniCtrl,
+                  decoration: const InputDecoration(labelText: 'University / College'),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: rollCtrl,
+                        decoration: const InputDecoration(labelText: 'Roll Number / ID'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: bloodTypes.contains(blood) ? blood : 'O+',
+                        decoration: const InputDecoration(labelText: 'Blood Group'),
+                        items: bloodTypes
+                            .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                            .toList(),
+                        onChanged: (v) {
+                          if (v != null) setModalState(() => blood = v);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: roomCtrl,
+                  decoration: const InputDecoration(labelText: 'Hostel & Room No.'),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: eNameCtrl,
+                        decoration: const InputDecoration(labelText: 'Parent / Warden Name'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: ePhoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(labelText: 'Emergency Phone'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      await ref.read(studentSettingsProvider.notifier).updateEmergencyProfile(
+                            universityName: uniCtrl.text.trim(),
+                            rollNumber: rollCtrl.text.trim(),
+                            bloodGroup: blood,
+                            hostelRoom: roomCtrl.text.trim(),
+                            emergencyContactName: eNameCtrl.text.trim(),
+                            emergencyContactPhone: ePhoneCtrl.text.trim(),
+                          );
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    child: const Text('Save Emergency ID'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final st = ref.watch(studentSettingsProvider);
+    final negative = AppColors.negative(context);
+    final hasInfo = st.universityName.isNotEmpty ||
+        st.rollNumber.isNotEmpty ||
+        st.hostelRoom.isNotEmpty ||
+        st.emergencyContactPhone.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSectionHeader(
+          title: 'Emergency Hostelite & ID Info',
+          actionLabel: 'Edit',
+          onActionTap: () => _showEditEmergencyModal(context, ref, st),
+        ),
+        AppSurfaceCard(
+          padding: const EdgeInsets.all(16),
+          borderColor: negative.withValues(alpha: 0.25),
+          child: hasInfo
+              ? Column(
+                  children: [
+                    _InfoLine('University', st.universityName.isEmpty ? '-' : st.universityName),
+                    _InfoLine('Roll / Reg ID', st.rollNumber.isEmpty ? '-' : st.rollNumber),
+                    _InfoLine('Blood Group', st.bloodGroup),
+                    _InfoLine('Hostel Room', st.hostelRoom.isEmpty ? '-' : st.hostelRoom),
+                    _InfoLine(
+                      'Emergency Call',
+                      st.emergencyContactPhone.isEmpty
+                          ? '-'
+                          : '${st.emergencyContactName} (${st.emergencyContactPhone})',
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    AppIconBadge(
+                      icon: Icons.medical_services_outlined,
+                      color: negative,
+                      circle: true,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Tap Edit to add University ID, Blood Group, Hostel Room & Emergency Contact.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  final String label;
+  final String value;
+  const _InfoLine(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary(context)),
+          ),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),

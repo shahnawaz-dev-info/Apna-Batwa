@@ -35,6 +35,17 @@ class BackupService {
       final savingsGoals = await db.getAllSavingsGoals();
       final savingsContributions = await db.getAllSavingsContributions();
       final recurring = await db.getAllRecurringTransactions();
+      final studentDocs = await db.getAllStudentDocuments();
+      final studentCourses = await db.getAllStudentCourses();
+      final academicTasks = await db.getAllAcademicTasks();
+      final messLogs = await db.getAllMessMealLogs();
+      final billSplits = await db.getAllBillSplits();
+      final billSplitParticipants = await db.getAllBillSplitParticipants();
+      final kametiGroups = await db.getAllKametiGroups();
+      final studentFees = await db.getAllStudentFees();
+      final tuitionStudents = await db.getAllTuitionStudents();
+      final borrowedItems = await db.getAllBorrowedItems();
+      final studyHabits = await db.getAllStudyHabits();
 
       final totalRecords = categories.length +
           income.length +
@@ -48,11 +59,22 @@ class BackupService {
           budgets.length +
           savingsGoals.length +
           savingsContributions.length +
-          recurring.length;
+          recurring.length +
+          studentDocs.length +
+          studentCourses.length +
+          academicTasks.length +
+          messLogs.length +
+          billSplits.length +
+          billSplitParticipants.length +
+          kametiGroups.length +
+          studentFees.length +
+          tuitionStudents.length +
+          borrowedItems.length +
+          studyHabits.length;
 
       final backupData = {
         'app': 'Apna Batwa',
-        'version': 1,
+        'version': 2,
         'exportedAt': DateTime.now().toIso8601String(),
         'data': {
           'categories': categories.map((c) => c.toJson()).toList(),
@@ -69,6 +91,18 @@ class BackupService {
           'savingsContributions':
               savingsContributions.map((c) => c.toJson()).toList(),
           'recurringTransactions': recurring.map((r) => r.toJson()).toList(),
+          'studentDocuments': studentDocs.map((d) => d.toJson()).toList(),
+          'studentCourses': studentCourses.map((c) => c.toJson()).toList(),
+          'academicTasks': academicTasks.map((t) => t.toJson()).toList(),
+          'messMealLogs': messLogs.map((m) => m.toJson()).toList(),
+          'billSplits': billSplits.map((s) => s.toJson()).toList(),
+          'billSplitParticipants':
+              billSplitParticipants.map((p) => p.toJson()).toList(),
+          'kametiGroups': kametiGroups.map((k) => k.toJson()).toList(),
+          'studentFees': studentFees.map((f) => f.toJson()).toList(),
+          'tuitionStudents': tuitionStudents.map((t) => t.toJson()).toList(),
+          'borrowedItems': borrowedItems.map((b) => b.toJson()).toList(),
+          'studyHabits': studyHabits.map((h) => h.toJson()).toList(),
         }
       };
 
@@ -204,6 +238,62 @@ class BackupService {
               item as Map<String, dynamic>))
           .toList();
 
+      final studentDocumentsList = (dataMap['studentDocuments'] as List? ?? [])
+          .map((item) =>
+              StudentDocumentTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final studentCoursesList = (dataMap['studentCourses'] as List? ?? [])
+          .map((item) =>
+              StudentCourseTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final academicTasksList = (dataMap['academicTasks'] as List? ?? [])
+          .map((item) =>
+              AcademicTaskTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final messMealLogsList = (dataMap['messMealLogs'] as List? ?? [])
+          .map((item) =>
+              MessMealLogTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final billSplitsList = (dataMap['billSplits'] as List? ?? [])
+          .map((item) =>
+              BillSplitTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final billSplitParticipantsList =
+          (dataMap['billSplitParticipants'] as List? ?? [])
+              .map((item) => BillSplitParticipantTableData.fromJson(
+                  item as Map<String, dynamic>))
+              .toList();
+
+      final kametiGroupsList = (dataMap['kametiGroups'] as List? ?? [])
+          .map((item) =>
+              KametiGroupTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final studentFeesList = (dataMap['studentFees'] as List? ?? [])
+          .map((item) =>
+              StudentFeeTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final tuitionStudentsList = (dataMap['tuitionStudents'] as List? ?? [])
+          .map((item) =>
+              TuitionStudentTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final borrowedItemsList = (dataMap['borrowedItems'] as List? ?? [])
+          .map((item) =>
+              BorrowedItemTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      final studyHabitsList = (dataMap['studyHabits'] as List? ?? [])
+          .map((item) =>
+              StudyHabitTableData.fromJson(item as Map<String, dynamic>))
+          .toList();
+
       final totalRecords = categoriesList.length +
           incomeList.length +
           expenseList.length +
@@ -216,7 +306,18 @@ class BackupService {
           budgetsList.length +
           savingsGoalsList.length +
           savingsContributionsList.length +
-          recurringList.length;
+          recurringList.length +
+          studentDocumentsList.length +
+          studentCoursesList.length +
+          academicTasksList.length +
+          messMealLogsList.length +
+          billSplitsList.length +
+          billSplitParticipantsList.length +
+          kametiGroupsList.length +
+          studentFeesList.length +
+          tuitionStudentsList.length +
+          borrowedItemsList.length +
+          studyHabitsList.length;
 
       await db.restoreAllData(
         categoriesList: categoriesList,
@@ -232,6 +333,17 @@ class BackupService {
         savingsGoalsList: savingsGoalsList,
         savingsContributionsList: savingsContributionsList,
         recurringList: recurringList,
+        studentDocumentsList: studentDocumentsList,
+        studentCoursesList: studentCoursesList,
+        academicTasksList: academicTasksList,
+        messMealLogsList: messMealLogsList,
+        billSplitsList: billSplitsList,
+        billSplitParticipantsList: billSplitParticipantsList,
+        kametiGroupsList: kametiGroupsList,
+        studentFeesList: studentFeesList,
+        tuitionStudentsList: tuitionStudentsList,
+        borrowedItemsList: borrowedItemsList,
+        studyHabitsList: studyHabitsList,
       );
 
       return BackupResult(

@@ -35,28 +35,28 @@ class WhatsNewModal extends ConsumerWidget {
 
     final highlights = [
       (
-        Icons.auto_awesome_rounded,
+        Icons.school_rounded,
         primary,
-        'New Minimalist Fintech Design',
-        'A cleaner, calmer, Revolut/Wise-inspired interface with unified brand styling and floating glass navigation.',
+        'Campus & Hostel Super Hub',
+        '75% Attendance Guard, Weekly Timetable, CGPA Simulator, Exam Countdowns, Study Timer, Habits, and Offline Docs Vault.',
       ),
       (
-        Icons.analytics_outlined,
+        Icons.call_split_rounded,
         AppColors.positive(context),
-        'Advanced Analytics & Insights',
-        'Crisp donut breakdowns, spending trends, weekday patterns, savings rate, and predictive projections.',
+        'Hostel Mess, Splitwise & Kameti',
+        'Split bills & room bijli meter with friends, auto-sync to Khata, track daily Mess bills, Kameti BC, and Lent Items.',
       ),
       (
-        Icons.chat_outlined,
+        Icons.sms_outlined,
         AppColors.warning(context),
-        'WhatsApp Reminders for Khata',
-        'Send pre-filled payment reminders directly to your contacts with one tap.',
+        'Student Finance & Safe-to-Spend',
+        'Daily pocket limit, 1-Tap Quick Chips, JazzCash/EasyPaisa SMS Auto-Catch, Semester Fees, Trial Killer & Parent PDF.',
       ),
       (
-        Icons.dark_mode_outlined,
-        AppColors.irisAccent,
-        'Dark Mode Default',
-        'Refined obsidian dark theme by default with an instant porcelain light mode toggle.',
+        Icons.palette_outlined,
+        const Color(0xFF701E7D),
+        'Royal Plum (#701E7D) & Student Packs',
+        'New 3-color signature theme with toggleable Student Packs, Emergency Hostelite ID, and Friend Decoy PIN.',
       ),
     ];
 
