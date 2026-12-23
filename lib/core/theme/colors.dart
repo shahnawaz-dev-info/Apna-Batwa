@@ -344,18 +344,23 @@ class AppRadii {
 class AppTypography {
   AppTypography._();
 
+  static const String mathFontFamily = 'PlusJakartaSans';
+  static const List<String> fallbackFonts = [mathFontFamily];
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
   static TextStyle heroBalance(Color color) => TextStyle(
-        fontSize: 36,
+        fontFamily: mathFontFamily,
+        fontFamilyFallback: fallbackFonts,
+        fontSize: 32,
         fontWeight: FontWeight.w800,
-        letterSpacing: -1.4,
+        letterSpacing: -1.2,
         height: 1.05,
         color: color,
         fontFeatures: tabular,
       );
 
   static TextStyle screenTitle(Color color) => TextStyle(
+        fontFamilyFallback: fallbackFonts,
         fontSize: 24,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.6,
@@ -363,33 +368,41 @@ class AppTypography {
       );
 
   static TextStyle sectionTitle(Color color) => TextStyle(
-        fontSize: 16,
+        fontFamilyFallback: fallbackFonts,
+        fontSize: 15,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.25,
         color: color,
       );
 
-  static TextStyle cardValue(Color color, {double size = 18}) => TextStyle(
+  static TextStyle cardValue(Color color, {double size = 16}) => TextStyle(
+        fontFamily: mathFontFamily,
+        fontFamilyFallback: fallbackFonts,
         fontSize: size,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        letterSpacing: -0.35,
+        height: 1.15,
         color: color,
         fontFeatures: tabular,
       );
 
-  static TextStyle money(Color color, {double size = 15, FontWeight weight = FontWeight.w700}) =>
+  static TextStyle money(Color color, {double size = 14.5, FontWeight weight = FontWeight.w700}) =>
       TextStyle(
+        fontFamily: mathFontFamily,
+        fontFamilyFallback: fallbackFonts,
         fontSize: size,
         fontWeight: weight,
         letterSpacing: -0.2,
+        height: 1.15,
         color: color,
         fontFeatures: tabular,
       );
 
   static TextStyle microLabel(Color color) => TextStyle(
-        fontSize: 11,
+        fontFamilyFallback: fallbackFonts,
+        fontSize: 10.5,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
+        letterSpacing: 0.4,
         color: color,
       );
 }

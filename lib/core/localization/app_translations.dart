@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_language.dart';
-import 'extra_language_translations.dart';
 
 class AppTranslations {
   static const Map<String, Map<AppLanguage, String>> _translations = {
@@ -12,14 +11,6 @@ class AppTranslations {
     'app_tagline': {
       AppLanguage.english: 'Personal Finance, Budgets & Khata',
       AppLanguage.romanUrdu: 'Aamdani, Kharchay aur Khata Wallet',
-    },
-    'more_lang_arabic': {
-      AppLanguage.english: 'Arabic (العربية)',
-      AppLanguage.romanUrdu: 'Arabic (العربية)',
-    },
-    'more_lang_punjabi': {
-      AppLanguage.english: 'Punjabi (پنجابی)',
-      AppLanguage.romanUrdu: 'Punjabi (پنجابی)',
     },
     'common_cancel': {
       AppLanguage.english: 'Cancel',
@@ -882,16 +873,16 @@ class AppTranslations {
       AppLanguage.romanUrdu: 'Appearance aur Display',
     },
     'settings_theme_dark_sub': {
-      AppLanguage.english: 'Obsidian dark interface (default)',
-      AppLanguage.romanUrdu: 'Dark obsidian theme (default)',
+      AppLanguage.english: 'Pitch black dark interface',
+      AppLanguage.romanUrdu: 'Pitch black dark interface',
     },
     'settings_theme_light_sub': {
       AppLanguage.english: 'Clean porcelain light interface',
       AppLanguage.romanUrdu: 'Saaf light theme',
     },
     'settings_theme_system_sub': {
-      AppLanguage.english: 'Follow your device theme setting',
-      AppLanguage.romanUrdu: 'Mobile ki theme ke mutabiq',
+      AppLanguage.english: 'Follow your device theme setting (default)',
+      AppLanguage.romanUrdu: 'Mobile ki theme ke mutabiq (default)',
     },
     'settings_display_options': {
       AppLanguage.english: 'Display Options',
@@ -1176,10 +1167,6 @@ class AppTranslations {
     'more_lang_english': {
       AppLanguage.english: 'English',
       AppLanguage.romanUrdu: 'English',
-    },
-    'more_lang_urdu': {
-      AppLanguage.english: 'اردو',
-      AppLanguage.romanUrdu: 'اردو',
     },
     'more_lang_roman_urdu': {
       AppLanguage.english: 'Roman Urdu',
@@ -2293,16 +2280,8 @@ class AppTranslations {
   };
 
   static String tr(String key, AppLanguage lang) {
-    if (lang == AppLanguage.urdu ||
-        lang == AppLanguage.arabic ||
-        lang == AppLanguage.punjabi) {
-      final extra = ExtraLanguageTranslations.lookup(key, lang);
-      if (extra != null) return extra;
-    }
     final keyMap = _translations[key];
-    if (keyMap == null) {
-      return ExtraLanguageTranslations.lookup(key, lang) ?? key;
-    }
+    if (keyMap == null) return key;
     return keyMap[lang] ?? keyMap[AppLanguage.english] ?? key;
   }
 
@@ -2402,12 +2381,6 @@ class AppTranslations {
     final pctStr = pctChange.abs().toStringAsFixed(1);
     if (pctChange > 0) {
       switch (lang) {
-        case AppLanguage.urdu:
-          return 'پچھلے مہینے سے $pctStr% زیادہ';
-        case AppLanguage.arabic:
-          return 'أكثر من الشهر الماضي بنسبة $pctStr%';
-        case AppLanguage.punjabi:
-          return 'پچھلے مہینے نالوں $pctStr% ودھ';
         case AppLanguage.romanUrdu:
           return 'Pichle mahine se $pctStr% ziyada';
         case AppLanguage.english:
@@ -2415,12 +2388,6 @@ class AppTranslations {
       }
     } else if (pctChange < 0) {
       switch (lang) {
-        case AppLanguage.urdu:
-          return 'پچھلے مہینے سے $pctStr% کم';
-        case AppLanguage.arabic:
-          return 'أقل من الشهر الماضي بنسبة $pctStr%';
-        case AppLanguage.punjabi:
-          return 'پچھلے مہینے نالوں $pctStr% گھٹ';
         case AppLanguage.romanUrdu:
           return 'Pichle mahine se $pctStr% kam';
         case AppLanguage.english:
@@ -2434,12 +2401,6 @@ class AppTranslations {
   // Dynamic Sentence Translators
   static String predictiveInsightSentence(AppLanguage lang, String formattedAmount) {
     switch (lang) {
-      case AppLanguage.urdu:
-        return 'آپ کے حالیہ اخراجات کے مطابق اس مہینے کل خرچ تقریباً $formattedAmount ہوگا۔';
-      case AppLanguage.arabic:
-        return 'بناءً على إنفاقك الأخير، من المتوقع أن تنفق حوالي $formattedAmount هذا الشهر.';
-      case AppLanguage.punjabi:
-        return 'تہاڈے حالیہ خرچے مطابق ایس مہینے کل خرچ تقریباً $formattedAmount ہووے گا۔';
       case AppLanguage.romanUrdu:
         return 'Aapke haalia kharchay ke mutabiq, is mahine aapka kul kharcha takreeban $formattedAmount hoga.';
       case AppLanguage.english:
@@ -2450,12 +2411,6 @@ class AppTranslations {
   static String highestCategorySentence(AppLanguage lang, String category, String percentage, String amount) {
     final localizedCat = translateCategory(category, lang);
     switch (lang) {
-      case AppLanguage.urdu:
-        return 'اس مدت میں سب سے زیادہ خرچ $localizedCat پر $percentage% ($amount) ہوا ہے۔';
-      case AppLanguage.arabic:
-        return 'أعلى فئة إنفاق لديك هي $localizedCat بنسبة $percentage% ($amount).';
-      case AppLanguage.punjabi:
-        return 'ایس ویلے سب توں ودھ خرچ $localizedCat اتے $percentage% ($amount) ہویا اے۔';
       case AppLanguage.romanUrdu:
         return 'Is dauran aapka sab se ziyada kharcha $localizedCat category mein $percentage% ($amount) hua hai.';
       case AppLanguage.english:
@@ -2465,12 +2420,6 @@ class AppTranslations {
 
   static String weekdayPatternSentence(AppLanguage lang, String dayName, String amount) {
     switch (lang) {
-      case AppLanguage.urdu:
-        return 'آپ کا سب سے زیادہ خرچ $dayName کو ہوتا ہے ($amount)۔';
-      case AppLanguage.arabic:
-        return 'تميل للإنفاق أكثر يوم $dayName ($amount إجمالاً).';
-      case AppLanguage.punjabi:
-        return 'تہاڈا سب توں ودھ خرچ $dayName نوں ہوندا اے ($amount)۔';
       case AppLanguage.romanUrdu:
         return 'Aapka sab se ziyada kharcha $dayName ko hota hai ($amount total).';
       case AppLanguage.english:
@@ -2482,12 +2431,6 @@ class AppTranslations {
     final absRate = rate.abs().toStringAsFixed(0);
     if (rate >= 0) {
       switch (lang) {
-        case AppLanguage.urdu:
-          return 'آپ نے اس مدت میں اپنی آمدنی کا $absRate% بچایا ہے۔';
-        case AppLanguage.arabic:
-          return 'لقد ادخرت $absRate% من دخلك خلال هذه الفترة.';
-        case AppLanguage.punjabi:
-          return 'تساں ایس ویلے اپنی آمدن دا $absRate% بچایا اے۔';
         case AppLanguage.romanUrdu:
           return 'Aap ne is period ke dauran apni aamdani ka $absRate% bachaya hai.';
         case AppLanguage.english:
@@ -2495,12 +2438,6 @@ class AppTranslations {
       }
     } else {
       switch (lang) {
-        case AppLanguage.urdu:
-          return 'اس مدت میں آپ کے اخراجات آمدنی سے $absRate% زیادہ تھے۔';
-        case AppLanguage.arabic:
-          return 'تجاوزت مصروفاتك دخلك بنسبة $absRate% في هذه الفترة.';
-        case AppLanguage.punjabi:
-          return 'ایس ویلے تہاڈا خرچہ آمدن نالوں $absRate% ودھ سی۔';
         case AppLanguage.romanUrdu:
           return 'Is period mein aap ke kharchay aamdani se $absRate% ziyada thay.';
         case AppLanguage.english:

@@ -28,90 +28,101 @@ class AppTheme {
     final textMain = isDark ? AppColors.textMainDark : AppColors.textMainLight;
     final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
     final textMuted = isDark ? AppColors.textMutedDark : AppColors.textMutedLight;
-    final isNastaliq = fontFamily == 'NotoNastaliqUrdu';
-    final double? lineH = isNastaliq ? 1.85 : null;
+    final effectiveFont = fontFamily ?? AppTypography.mathFontFamily;
+    const fallbackFonts = AppTypography.fallbackFonts;
 
     final baseTextTheme = ThemeData(brightness: brightness).textTheme;
     final rawTextTheme = baseTextTheme.copyWith(
       displaySmall: TextStyle(
         fontSize: 32,
         fontWeight: FontWeight.w800,
-        letterSpacing: isNastaliq ? 0 : -1.1,
+        letterSpacing: -1.1,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       headlineMedium: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w700,
-        letterSpacing: isNastaliq ? 0 : -0.6,
+        letterSpacing: -0.6,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       headlineSmall: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        letterSpacing: isNastaliq ? 0 : -0.4,
+        letterSpacing: -0.4,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       titleLarge: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        letterSpacing: isNastaliq ? 0 : -0.3,
+        letterSpacing: -0.3,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       titleMedium: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        letterSpacing: isNastaliq ? 0 : -0.15,
+        letterSpacing: -0.15,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       titleSmall: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       bodyLarge: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w400,
-        height: lineH,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       bodyMedium: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        height: lineH,
         color: textSecondary,
+        fontFamilyFallback: fallbackFonts,
       ),
       bodySmall: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w500,
-        height: lineH,
         color: textMuted,
+        fontFamilyFallback: fallbackFonts,
       ),
       labelLarge: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        letterSpacing: isNastaliq ? 0 : -0.1,
+        letterSpacing: -0.1,
         color: textMain,
+        fontFamilyFallback: fallbackFonts,
       ),
       labelMedium: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: textSecondary,
+        fontFamilyFallback: fallbackFonts,
       ),
       labelSmall: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        letterSpacing: isNastaliq ? 0 : 0.3,
+        letterSpacing: 0.3,
         color: textMuted,
+        fontFamilyFallback: fallbackFonts,
       ),
     );
-    final textTheme = fontFamily != null
-        ? rawTextTheme.apply(fontFamily: fontFamily)
-        : rawTextTheme;
+    final textTheme = rawTextTheme.apply(
+      fontFamily: effectiveFont,
+      fontFamilyFallback: fallbackFonts,
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      fontFamily: fontFamily,
+      fontFamily: effectiveFont,
+      fontFamilyFallback: fallbackFonts,
       primaryColor: primary,
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
@@ -143,6 +154,8 @@ class AppTheme {
         systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         iconTheme: IconThemeData(color: textMain, size: 22),
         titleTextStyle: TextStyle(
+          fontFamily: effectiveFont,
+          fontFamilyFallback: fallbackFonts,
           color: textMain,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -167,12 +180,16 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         iconColor: textSecondary,
         titleTextStyle: TextStyle(
+          fontFamily: effectiveFont,
+          fontFamilyFallback: fallbackFonts,
           fontSize: 15,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.15,
           color: textMain,
         ),
         subtitleTextStyle: TextStyle(
+          fontFamily: effectiveFont,
+          fontFamilyFallback: fallbackFonts,
           fontSize: 12.5,
           fontWeight: FontWeight.w400,
           color: textSecondary,
@@ -193,7 +210,9 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
+            fontFamily: effectiveFont,
+            fontFamilyFallback: fallbackFonts,
             fontWeight: FontWeight.w700,
             fontSize: 15,
             letterSpacing: -0.15,
@@ -209,7 +228,9 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
+            fontFamily: effectiveFont,
+            fontFamilyFallback: fallbackFonts,
             fontWeight: FontWeight.w700,
             fontSize: 14,
             letterSpacing: -0.1,
@@ -225,7 +246,9 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
+            fontFamily: effectiveFont,
+            fontFamilyFallback: fallbackFonts,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
@@ -234,7 +257,9 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primary,
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
+            fontFamily: effectiveFont,
+            fontFamilyFallback: fallbackFonts,
             fontWeight: FontWeight.w600,
             fontSize: 14,
             letterSpacing: -0.1,
@@ -275,7 +300,12 @@ class AppTheme {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
           ),
           textStyle: WidgetStateProperty.all(
-            const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            TextStyle(
+              fontFamily: effectiveFont,
+              fontFamilyFallback: fallbackFonts,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -285,8 +315,18 @@ class AppTheme {
         unselectedLabelColor: textSecondary,
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
-        labelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-        unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+        labelStyle: TextStyle(
+          fontFamily: effectiveFont,
+          fontFamilyFallback: fallbackFonts,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontFamily: effectiveFont,
+          fontFamilyFallback: fallbackFonts,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: cardBg,

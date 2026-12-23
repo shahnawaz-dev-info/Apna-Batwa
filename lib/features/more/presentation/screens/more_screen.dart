@@ -160,7 +160,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         color: const Color(0xFF10B981),
         title: tr('settings_language_title'),
         parent: tr('settings_app_group'),
-        keywords: 'language english urdu roman arabic punjabi nastaliq zaban',
+        keywords: 'language english roman urdu zaban',
         onTap: () => _push(const LanguageSettingsScreen()),
       ),
       _SearchableSetting(

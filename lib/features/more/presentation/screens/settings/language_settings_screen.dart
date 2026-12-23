@@ -17,9 +17,7 @@ class LanguageSettingsScreen extends ConsumerWidget {
     final currentLang = ref.watch(appLanguageProvider);
     final primary = AppColors.primary(context);
     final positive = AppColors.positive(context);
-    final negative = AppColors.negative(context);
-
-    final badgeColors = [primary, positive, primary, negative, positive];
+    final badgeColors = [primary, positive];
 
     return Scaffold(
       appBar: AppBar(title: Text(tr('settings_language_title'))),
@@ -33,17 +31,19 @@ class LanguageSettingsScreen extends ConsumerWidget {
             child: Row(
               children: [
                 AppIconBadge(
-                  icon: Icons.font_download_outlined,
+                  icon: Icons.translate_rounded,
                   color: primary,
                   circle: true,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '5 Languages · اردو اور پنجابی میں Noto Nastaliq Urdu فونٹ آف لائن شامل ہے۔',
+                    currentLang == AppLanguage.romanUrdu
+                        ? 'English aur Roman Urdu — dono offline dastiyab hain.'
+                        : 'English & Roman Urdu — instant offline switching across all screens.',
                     style: TextStyle(
                       fontSize: 12.5,
-                      height: 1.5,
+                      height: 1.45,
                       color: AppColors.textPrimary(context),
                     ),
                   ),
@@ -52,7 +52,7 @@ class LanguageSettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          AppGroupLabel('${tr('more_app_language')} (5 Max)'),
+          AppGroupLabel(tr('more_app_language')),
           SettingsGroupCard(
             children: List.generate(AppLanguage.values.length, (i) {
               final lang = AppLanguage.values[i];
@@ -66,7 +66,7 @@ class LanguageSettingsScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       SettingsSquareIcon(
-                        icon: lang.isRtl ? Icons.text_fields_rounded : Icons.language_rounded,
+                        icon: Icons.language_rounded,
                         color: iconColor,
                       ),
                       const SizedBox(width: 14),
@@ -77,10 +77,11 @@ class LanguageSettingsScreen extends ConsumerWidget {
                             Text(
                               lang.nativeLabel,
                               style: TextStyle(
-                                fontSize: lang.fontFamily == 'NotoNastaliqUrdu' ? 16 : 15,
+                                fontSize: 15,
                                 fontFamily: lang.fontFamily,
+                                fontFamilyFallback: lang.fontFamilyFallback,
                                 fontWeight: FontWeight.w700,
-                                height: lang.fontFamily == 'NotoNastaliqUrdu' ? 1.6 : 1.2,
+                                height: 1.25,
                                 color: AppColors.textPrimary(context),
                               ),
                             ),
@@ -90,7 +91,8 @@ class LanguageSettingsScreen extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontFamily: lang.fontFamily,
-                                height: lang.fontFamily == 'NotoNastaliqUrdu' ? 1.6 : 1.3,
+                                fontFamilyFallback: lang.fontFamilyFallback,
+                                height: 1.3,
                                 color: AppColors.textSecondary(context),
                               ),
                             ),

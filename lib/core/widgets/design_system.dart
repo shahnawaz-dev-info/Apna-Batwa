@@ -262,8 +262,8 @@ class AppQuickAction extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 54,
-            height: 54,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
               color: bg,
               shape: BoxShape.circle,
@@ -278,20 +278,20 @@ class AppQuickAction extends StatelessWidget {
               boxShadow: filled
                   ? [
                       BoxShadow(
-                        color: accent.withValues(alpha: isDark ? 0.32 : 0.24),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                        color: accent.withValues(alpha: isDark ? 0.28 : 0.22),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
                     ]
                   : (!isDark ? AppColors.softShadow(context) : null),
             ),
-            child: Icon(icon, color: fg, size: 22),
+            child: Icon(icon, color: fg, size: 20),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary(context),
             ),
@@ -329,8 +329,8 @@ class AppHeaderIconButton extends StatelessWidget {
       onTap: onTap,
       scaleFactor: 0.9,
       child: Container(
-        width: 38,
-        height: 38,
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(
           color: backgroundColor ??
               (isDark ? AppColors.cardDark : AppColors.cardLight),

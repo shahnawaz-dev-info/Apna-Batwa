@@ -6,8 +6,8 @@ import '../theme/colors.dart';
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   static const String _key = 'app_theme_mode';
 
-  /// Defaults to Dark Mode (Obsidian minimalist fintech aesthetic).
-  ThemeModeNotifier() : super(ThemeMode.dark) {
+  /// Defaults to Device System Theme (follows OS dark/light setting).
+  ThemeModeNotifier() : super(ThemeMode.system) {
     _loadThemeMode();
   }
 
@@ -17,13 +17,13 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       final savedStr = prefs.getString(_key);
       if (savedStr == 'light') {
         state = ThemeMode.light;
-      } else if (savedStr == 'system') {
-        state = ThemeMode.system;
-      } else {
+      } else if (savedStr == 'dark') {
         state = ThemeMode.dark;
+      } else {
+        state = ThemeMode.system;
       }
     } catch (_) {
-      state = ThemeMode.dark;
+      state = ThemeMode.system;
     }
   }
 
@@ -31,11 +31,11 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     state = mode;
     try {
       final prefs = await SharedPreferences.getInstance();
-      String val = 'dark';
+      String val = 'system';
       if (mode == ThemeMode.light) {
         val = 'light';
-      } else if (mode == ThemeMode.system) {
-        val = 'system';
+      } else if (mode == ThemeMode.dark) {
+        val = 'dark';
       }
       await prefs.setString(_key, val);
     } catch (_) {}

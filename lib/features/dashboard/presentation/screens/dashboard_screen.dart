@@ -25,7 +25,6 @@ import '../../../more/presentation/screens/settings/dashboard_settings_screen.da
 import '../../../onboarding/presentation/widgets/whats_new_modal.dart';
 import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../../recurring/presentation/screens/recurring_management_screen.dart';
-import '../../../reports/presentation/screens/reports_screen.dart';
 import '../../../savings/presentation/providers/savings_providers.dart';
 import '../../../savings/presentation/screens/savings_goals_screen.dart';
 import '../../../transactions/presentation/widgets/bank_receipt_modal.dart';
@@ -96,7 +95,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 AppModalHeader(
                   title: tr('more_app_language'),
-                  subtitle: '5 Languages · اردو نستعلیق شامل ہے',
+                  subtitle: 'English & Roman Urdu',
                   icon: Icons.translate_rounded,
                   iconColor: primary,
                 ),
@@ -113,10 +112,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           if (i > 0) const Divider(indent: 64, endIndent: 16),
                           ListTile(
                             leading: AppIconBadge(
-                              icon: langOption.isRtl
-                                  ? Icons.text_fields_rounded
-                                  : Icons.language_rounded,
-                              color: langOption.isRtl ? positive : primary,
+                              icon: Icons.language_rounded,
+                              color: langOption == AppLanguage.romanUrdu
+                                  ? positive
+                                  : primary,
                               size: 36,
                               iconSize: 18,
                             ),
@@ -124,12 +123,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               langOption.nativeLabel,
                               style: TextStyle(
                                 fontFamily: langOption.fontFamily,
-                                fontSize: langOption.fontFamily == 'NotoNastaliqUrdu'
-                                    ? 16
-                                    : 15,
-                                height: langOption.fontFamily == 'NotoNastaliqUrdu'
-                                    ? 1.6
-                                    : 1.2,
+                                fontFamilyFallback: langOption.fontFamilyFallback,
+                                fontSize: 15,
+                                height: 1.2,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -137,6 +133,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               langOption.subtitleLabel,
                               style: TextStyle(
                                 fontFamily: langOption.fontFamily,
+                                fontFamilyFallback: langOption.fontFamilyFallback,
                                 fontSize: 11.5,
                               ),
                               maxLines: 1,
@@ -176,6 +173,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final negative = AppColors.negative(context);
 
     final dashSettings = ref.watch(dashboardSettingsProvider);
+    final activeBank = ref.watch(activeBankConfigProvider);
+    final cardholderName = ref.watch(cardholderNameProvider);
     final currentBalanceCents = ref.watch(currentBalanceCentsProvider);
     final totalIncomeCents = ref.watch(totalIncomeCentsProvider);
     final totalExpensesCents = ref.watch(totalExpensesCentsProvider);
@@ -239,68 +238,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 92),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Minimal Top Header
+                  // 1. Minimal Top Header: Apna Batwa on top, greeting below
                   Row(
                     children: [
                       Container(
-                        width: 38,
-                        height: 38,
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isDark
-                                ? Colors.white.withValues(alpha: 0.1)
+                                ? Colors.white.withValues(alpha: 0.10)
                                 : AppColors.borderLight,
                           ),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(11),
+                          borderRadius: BorderRadius.circular(9),
                           child: Image.asset(
                             'assets/icon/app_icon.png',
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              tr(getTimeBasedGreetingKey(DateTime.now())),
+                              tr('app_name'),
                               style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary(context),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.35,
+                                height: 1.15,
+                                color: AppColors.textPrimary(context),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              tr('app_name'),
+                              tr(getTimeBasedGreetingKey(DateTime.now())),
                               style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                                color: AppColors.textPrimary(context),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.15,
+                                color: AppColors.textSecondary(context),
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                      AppHeaderIconButton(
-                        icon: Icons.pie_chart_outline_rounded,
-                        tooltip: tr('tab_reports'),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ReportsScreen()),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       AppHeaderIconButton(
                         icon: Icons.tune_rounded,
                         tooltip: tr('settings_dashboard_title'),
@@ -309,7 +304,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           MaterialPageRoute(builder: (_) => const DashboardSettingsScreen()),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       AppHeaderIconButton(
                         icon: Icons.translate_rounded,
                         tooltip: tr('more_app_language'),
@@ -318,129 +313,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 10),
 
-                  // 2. Hero Net Balance Block
-                  Center(
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              tr('dashboard_total_balance').toUpperCase(),
-                              style: AppTypography.microLabel(AppColors.textSecondary(context))
-                                  .copyWith(letterSpacing: 1.0),
-                            ),
-                            const SizedBox(width: 6),
-                            FintechBounce(
-                              onTap: () => ref.read(isBalanceHiddenProvider.notifier).toggle(),
-                              scaleFactor: 0.9,
-                              child: Icon(
-                                isHidden
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                size: 15,
-                                color: AppColors.textSecondary(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: Text(
-                            isHidden
-                                ? 'Rs. ••••••'
-                                : CurrencyFormatter.formatCents(currentBalanceCents),
-                            key: ValueKey('$isHidden-$currentBalanceCents'),
-                            style: AppTypography.heroBalance(
-                              !isHidden && currentBalanceCents < 0
-                                  ? negative
-                                  : AppColors.textPrimary(context),
-                            ).copyWith(fontSize: 38),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        if (momTrend.hasPreviousMonthData && !isHidden) ...[
-                          const SizedBox(height: 10),
-                          AppStatusPill(
-                            label:
-                                '${momTrend.percentageChange.abs().toStringAsFixed(0)}% ${tr(momTrend.isExpenseIncreased ? 'dashboard_trend_higher' : 'dashboard_trend_lower')}',
-                            color: momTrend.isExpenseIncreased ? negative : positive,
-                            icon: momTrend.isExpenseIncreased
-                                ? Icons.trending_up_rounded
-                                : Icons.trending_down_rounded,
-                          ),
-                        ],
-                      ],
-                    ),
+                  // 2. Interactive Sleek "My Card" Wallet Card
+                  _buildWalletCard(
+                    context,
+                    ref,
+                    activeBank: activeBank,
+                    cardholderName: cardholderName,
+                    currentBalanceCents: currentBalanceCents,
+                    momTrend: momTrend,
+                    isHidden: isHidden,
+                    isDark: isDark,
+                    tr: tr,
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 10),
 
-                  // 3. Revolut Circular Quick Actions Row (including standalone My Card)
+                  // 3. Strictly 2 Quick Action Buttons (Money In & Expense)
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       Expanded(
-                        child: AppQuickAction(
+                        child: _buildDualActionButton(
+                          context,
                           icon: Icons.add_rounded,
                           label: tr('dashboard_money_in'),
-                          color: AppColors.solidPrimary(context),
-                          filled: true,
+                          color: positive,
                           onTap: () => AddIncomeModal.show(context),
                         ),
                       ),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: AppQuickAction(
+                        child: _buildDualActionButton(
+                          context,
                           icon: Icons.remove_rounded,
                           label: tr('dashboard_expense'),
                           color: negative,
                           onTap: () => AddExpenseModal.show(context),
                         ),
                       ),
-                      Expanded(
-                        child: AppQuickAction(
-                          icon: Icons.credit_card_rounded,
-                          label: tr('card_quick_label'),
-                          color: AppColors.textPrimary(context),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const VirtualCardScreen()),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: dashSettings.enableKhata
-                            ? AppQuickAction(
-                                icon: Icons.menu_book_rounded,
-                                label: tr('tab_khata'),
-                                color: AppColors.textPrimary(context),
-                                onTap: () =>
-                                    ref.read(selectedMainTabProvider.notifier).state = 2,
-                              )
-                            : AppQuickAction(
-                                icon: Icons.pie_chart_rounded,
-                                label: tr('tab_reports'),
-                                color: AppColors.textPrimary(context),
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const ReportsScreen()),
-                                ),
-                              ),
-                      ),
                     ],
                   ),
 
-                  const SizedBox(height: 22),
-
-                  // 4. Configurable Summary Cards
+                  // 4. Compact Bento KPI Rows
                   if (dashSettings.showIncomeExpenseCards) ...[
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: _buildMetricTile(
+                          child: _buildCompactMetricTile(
                             context,
                             title: tr('dashboard_money_in'),
                             amount: isHidden
@@ -454,9 +375,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             },
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: _buildMetricTile(
+                          child: _buildCompactMetricTile(
                             context,
                             title: tr('dashboard_total_expenses'),
                             amount: isHidden
@@ -472,126 +393,122 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
                   ],
 
-                  if (dashSettings.enableKhata) ...[
+                  if (dashSettings.enableKhata || dashSettings.enableSavings) ...[
+                    const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(
-                          child: _buildMetricTile(
-                            context,
-                            title: tr('dashboard_you_owe'),
-                            amount: isHidden
-                                ? 'Rs. ••••'
-                                : CurrencyFormatter.formatCents(totalYouOweCents),
-                            icon: Icons.handshake_outlined,
-                            color: negative,
-                            onTap: () {
-                              ref.read(khataSubTabProvider.notifier).state = 0;
-                              ref.read(selectedMainTabProvider.notifier).state = 2;
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildMetricTile(
-                            context,
-                            title: tr('dashboard_others_owe_you'),
-                            amount: isHidden
-                                ? 'Rs. ••••'
-                                : CurrencyFormatter.formatCents(totalOthersOweYouCents),
-                            icon: Icons.account_balance_wallet_outlined,
-                            color: positive,
-                            onTap: () {
-                              ref.read(khataSubTabProvider.notifier).state = 1;
-                              ref.read(selectedMainTabProvider.notifier).state = 2;
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  if (dashSettings.enableSavings) ...[
-                    AppSurfaceCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      showShadow: !isDark,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
-                      ),
-                      child: Row(
-                        children: [
-                          AppIconBadge(
-                            icon: Icons.savings_outlined,
-                            color: primary,
-                            size: 42,
-                            iconSize: 20,
-                          ),
-                          const SizedBox(width: 14),
+                        if (dashSettings.enableKhata) ...[
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tr('dashboard_active_savings'),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isHidden
-                                      ? 'Rs. ••••'
-                                      : CurrencyFormatter.formatCents(totalActiveSavingsCents),
-                                  style: AppTypography.cardValue(
-                                    AppColors.textPrimary(context),
-                                    size: 18,
-                                  ),
-                                ),
-                              ],
+                            child: _buildMiniBentoTile(
+                              context,
+                              title: tr('dashboard_you_owe'),
+                              amount: isHidden
+                                  ? '••••'
+                                  : CurrencyFormatter.formatCents(totalYouOweCents),
+                              icon: Icons.handshake_outlined,
+                              color: negative,
+                              onTap: () {
+                                ref.read(khataSubTabProvider.notifier).state = 0;
+                                ref.read(selectedMainTabProvider.notifier).state = 2;
+                              },
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: AppColors.textMuted(context),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _buildMiniBentoTile(
+                              context,
+                              title: tr('dashboard_others_owe_you'),
+                              amount: isHidden
+                                  ? '••••'
+                                  : CurrencyFormatter.formatCents(totalOthersOweYouCents),
+                              icon: Icons.account_balance_wallet_outlined,
+                              color: positive,
+                              onTap: () {
+                                ref.read(khataSubTabProvider.notifier).state = 1;
+                                ref.read(selectedMainTabProvider.notifier).state = 2;
+                              },
+                            ),
                           ),
                         ],
-                      ),
+                        if (dashSettings.enableKhata && dashSettings.enableSavings)
+                          const SizedBox(width: 8),
+                        if (dashSettings.enableSavings)
+                          Expanded(
+                            child: _buildMiniBentoTile(
+                              context,
+                              title: tr('dashboard_active_savings'),
+                              amount: isHidden
+                                  ? '••••'
+                                  : CurrencyFormatter.formatCents(totalActiveSavingsCents),
+                              icon: Icons.savings_outlined,
+                              color: primary,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 14),
                   ],
 
-                  // 5. Contextual Banners (Toggleable)
-                  if (dashSettings.showBudgets) _buildBudgetMiniProgress(context, ref, lang, isDark),
-                  if (dashSettings.showRecurring) _buildRecurringBanner(context, ref, lang, isDark),
+                  // 5. Compact Budgets & Recurring Row
+                  if (dashSettings.showBudgets || dashSettings.showRecurring)
+                    _buildCompactContextRow(
+                      context,
+                      ref,
+                      lang: lang,
+                      isDark: isDark,
+                      showBudgets: dashSettings.showBudgets,
+                      showRecurring: dashSettings.showRecurring,
+                    ),
 
-                  // 6. Recent Transaction Section (Toggleable)
+                  // 6. Compact Recent Transaction Section
                   if (dashSettings.showRecentTransaction) ...[
                     const SizedBox(height: 10),
                     AppSectionHeader(
                       title: tr('dashboard_recent_transactions'),
                       actionLabel: tr('common_show_all'),
+                      padding: const EdgeInsets.only(bottom: 6),
                       onActionTap: () => ref.read(selectedMainTabProvider.notifier).state = 1,
                     ),
                     if (recentTransactions.isEmpty)
                       AppSurfaceCard(
-                        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         showShadow: !isDark,
-                        child: AppEmptyState(
-                          icon: Icons.receipt_long_outlined,
-                          title: tr('dashboard_no_transactions'),
-                          subtitle: tr('dashboard_no_transactions_sub'),
+                        radius: AppRadii.lg,
+                        onTap: () => AddExpenseModal.show(context),
+                        child: Row(
+                          children: [
+                            AppIconBadge(
+                              icon: Icons.receipt_long_outlined,
+                              color: primary,
+                              size: 32,
+                              iconSize: 16,
+                              circle: true,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${tr('dashboard_no_transactions')} · ${tr('dashboard_no_transactions_sub')}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary(context),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     else
                       AppSurfaceCard(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         showShadow: !isDark,
+                        radius: AppRadii.lg,
                         onTap: () => BankReceiptModal.show(context, recentTransactions.first),
                         onLongPress: () {
                           final item = recentTransactions.first;
@@ -609,24 +526,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         },
                         child: _buildTransactionRow(context, recentTransactions.first, isHidden),
                       ),
-                    const SizedBox(height: 18),
                   ],
 
-                  // 7. Financial Tip Card (Toggleable)
-                  if (dashSettings.showFinancialTips) _buildFinancialTipBanner(context, ref, lang, isDark),
-
-                  const SizedBox(height: 18),
-                  Center(
-                    child: Text(
-                      tr('app_powered_by'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.3,
-                        color: AppColors.textMuted(context),
-                      ),
-                    ),
-                  ),
+                  // 7. Compact Single-Line Financial Tip Strip
+                  if (dashSettings.showFinancialTips) ...[
+                    const SizedBox(height: 8),
+                    _buildFinancialTipBanner(context, ref, lang, isDark),
+                  ],
                 ],
               ),
             ),
@@ -636,7 +542,343 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildMetricTile(
+  Widget _buildWalletCard(
+    BuildContext context,
+    WidgetRef ref, {
+    required BankThemeConfig activeBank,
+    required String cardholderName,
+    required int currentBalanceCents,
+    required MomExpenseTrendData momTrend,
+    required bool isHidden,
+    required bool isDark,
+    required String Function(String) tr,
+  }) {
+    final positive = AppColors.positive(context);
+    final negative = AppColors.negative(context);
+    final trendColor = momTrend.isExpenseIncreased ? negative : positive;
+
+    return FintechBounce(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const VirtualCardScreen()),
+      ),
+      scaleFactor: 0.985,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: activeBank.cardGradient,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.08),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: activeBank.primaryColor.withValues(alpha: isDark ? 0.24 : 0.16),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -18,
+                bottom: -20,
+                child: Icon(
+                  activeBank.bankIcon,
+                  size: 112,
+                  color: Colors.white.withValues(alpha: 0.05),
+                ),
+              ),
+              Positioned(
+                left: -25,
+                bottom: -35,
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        activeBank.accentColor.withValues(alpha: 0.18),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Card Brand & EMV Chip Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                activeBank.bankIcon,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              activeBank.name.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => ref.read(isBalanceHiddenProvider.notifier).toggle(),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                child: Icon(
+                                  isHidden
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: Colors.white.withValues(alpha: 0.80),
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.contactless_rounded,
+                              color: Colors.white.withValues(alpha: 0.65),
+                              size: 17,
+                            ),
+                            const SizedBox(width: 7),
+                            Container(
+                              width: 28,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    activeBank.chipColor,
+                                    const Color(0xFF059669),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: Center(
+                                child: Container(
+                                  width: 14,
+                                  height: 9,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.black.withValues(alpha: 0.25),
+                                      width: 0.7,
+                                    ),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Total Balance Hero Inside Card
+                    Row(
+                      children: [
+                        Text(
+                          tr('dashboard_total_balance').toUpperCase(),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.65),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.9,
+                          ),
+                        ),
+                        if (momTrend.hasPreviousMonthData && !isHidden) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: trendColor.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  momTrend.isExpenseIncreased
+                                      ? Icons.trending_up_rounded
+                                      : Icons.trending_down_rounded,
+                                  size: 11,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '${momTrend.percentageChange.abs().toStringAsFixed(0)}%',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    fontFeatures: AppTypography.tabular,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Text(
+                        isHidden
+                            ? 'Rs. ••••••'
+                            : CurrencyFormatter.formatCents(currentBalanceCents),
+                        key: ValueKey('$isHidden-$currentBalanceCents'),
+                        textDirection: TextDirection.ltr,
+                        style: AppTypography.heroBalance(Colors.white).copyWith(
+                          fontSize: 27,
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Bottom Card Number, Holder & My Card Badge
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '••••  4921  ·  ${cardholderName.toUpperCase()}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.9,
+                              fontFeatures: AppTypography.tabular,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                tr('card_quick_label'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 13,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDualActionButton(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final isDark = AppColors.isDark(context);
+    return FintechBounce(
+      onTap: onTap,
+      scaleFactor: 0.97,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.14 : 0.09),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          border: Border.all(
+            color: color.withValues(alpha: isDark ? 0.35 : 0.28),
+            width: 1.1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: Colors.white, size: 15),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  color: AppColors.textPrimary(context),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactMetricTile(
     BuildContext context, {
     required String title,
     required String amount,
@@ -646,38 +888,86 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }) {
     final isDark = AppColors.isDark(context);
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      radius: AppRadii.lg,
+      showShadow: !isDark,
+      onTap: onTap,
+      child: Row(
+        children: [
+          AppIconBadge(icon: icon, color: color, size: 30, iconSize: 15, circle: true),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  amount,
+                  textDirection: TextDirection.ltr,
+                  style: AppTypography.cardValue(AppColors.textPrimary(context), size: 14.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMiniBentoTile(
+    BuildContext context, {
+    required String title,
+    required String amount,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final isDark = AppColors.isDark(context);
+    return AppSurfaceCard(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      radius: AppRadii.lg,
       showShadow: !isDark,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              AppIconBadge(icon: icon, color: color, size: 32, iconSize: 16, circle: true),
-              const Spacer(),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.textMuted(context),
+              Icon(icon, size: 12.5, color: color),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary(context),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
           Text(
             amount,
-            style: AppTypography.cardValue(AppColors.textPrimary(context), size: 16.5),
+            textDirection: TextDirection.ltr,
+            style: AppTypography.cardValue(AppColors.textPrimary(context), size: 13),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -697,30 +987,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         AppIconBadge(
           icon: item.isIncome ? Icons.south_west_rounded : Icons.north_east_rounded,
           color: color,
-          size: 42,
-          iconSize: 19,
+          size: 34,
+          iconSize: 16,
           circle: true,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 item.title,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                   color: AppColors.textPrimary(context),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 2),
               Text(
-                '${DateFormatters.formatDateTime(item.date)}${item.subtitle != null && item.subtitle!.isNotEmpty ? " · ${item.subtitle}" : ""}',
+                '${DateFormatters.formatDate(item.date)}${item.subtitle != null && item.subtitle!.isNotEmpty ? " · ${item.subtitle}" : ""}',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: AppColors.textSecondary(context),
                 ),
                 maxLines: 1,
@@ -729,52 +1019,78 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Text(
           isHidden
               ? '••••'
               : '${item.isIncome ? "+" : "−"}${CurrencyFormatter.formatCents(item.amountCents)}',
-          style: AppTypography.money(color, size: 14.5),
+          textDirection: TextDirection.ltr,
+          style: AppTypography.money(color, size: 13.5),
         ),
       ],
     );
   }
 
-  Widget _buildBudgetMiniProgress(
+  Widget _buildCompactContextRow(
     BuildContext context,
-    WidgetRef ref,
-    AppLanguage lang,
-    bool isDark,
-  ) {
-    final budgetList = ref.watch(categoryBudgetProgressListProvider);
-    if (budgetList.isEmpty) return const SizedBox.shrink();
-
+    WidgetRef ref, {
+    required AppLanguage lang,
+    required bool isDark,
+    required bool showBudgets,
+    required bool showRecurring,
+  }) {
     CategoryBudgetProgress? topBudget;
-    for (final b in budgetList) {
-      if (topBudget == null || b.percentage > topBudget.percentage) {
-        topBudget = b;
+    if (showBudgets) {
+      final budgetList = ref.watch(categoryBudgetProgressListProvider);
+      for (final b in budgetList) {
+        if (b.budget.monthlyLimitCents > 0 &&
+            (topBudget == null || b.percentage > topBudget.percentage)) {
+          topBudget = b;
+        }
       }
     }
 
-    if (topBudget == null || topBudget.budget.monthlyLimitCents <= 0) {
+    final upcomingList = showRecurring
+        ? ref.watch(upcomingRecurringProvider)
+        : <dynamic>[];
+
+    if (topBudget == null && upcomingList.isEmpty) {
       return const SizedBox.shrink();
     }
 
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          if (topBudget != null)
+            Expanded(
+              child: _buildBudgetCompactCard(context, topBudget, lang, isDark),
+            ),
+          if (topBudget != null && upcomingList.isNotEmpty) const SizedBox(width: 8),
+          if (upcomingList.isNotEmpty)
+            Expanded(
+              child: _buildRecurringCompactCard(context, upcomingList.first, lang, isDark),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBudgetCompactCard(
+    BuildContext context,
+    CategoryBudgetProgress topBudget,
+    AppLanguage lang,
+    bool isDark,
+  ) {
     final categoryName = AppTranslations.translateCategory(topBudget.budget.category, lang);
     final pct = topBudget.percentage;
-
-    final Color progressColor;
-    if (pct < 80) {
-      progressColor = AppColors.positive(context);
-    } else if (pct <= 100) {
-      progressColor = AppColors.warning(context);
-    } else {
-      progressColor = AppColors.negative(context);
-    }
+    final progressColor = pct < 80
+        ? AppColors.positive(context)
+        : AppColors.negative(context);
 
     return AppSurfaceCard(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      radius: AppRadii.lg,
       showShadow: !isDark,
       onTap: () => Navigator.push(
         context,
@@ -782,129 +1098,106 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              AppIconBadge(
-                icon: Icons.donut_large_rounded,
-                color: progressColor,
-                size: 32,
-                iconSize: 16,
-                circle: true,
-              ),
-              const SizedBox(width: 10),
+              Icon(Icons.donut_large_rounded, size: 13, color: progressColor),
+              const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  '${AppTranslations.tr('dashboard_top_budget', lang)}: $categoryName',
+                  categoryName,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary(context),
                   ),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 8),
-              AppStatusPill(
-                label: '${pct.toStringAsFixed(0)}%',
-                color: progressColor,
+              Text(
+                '${pct.toStringAsFixed(0)}%',
+                textDirection: TextDirection.ltr,
+                style: AppTypography.money(progressColor, size: 11),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          AppProgressBar(progress: pct / 100, color: progressColor),
+          const SizedBox(height: 6),
+          AppProgressBar(progress: pct / 100, color: progressColor, height: 5),
         ],
       ),
     );
   }
 
-  Widget _buildRecurringBanner(
+  Widget _buildRecurringCompactCard(
     BuildContext context,
-    WidgetRef ref,
+    dynamic item,
     AppLanguage lang,
     bool isDark,
   ) {
-    final upcomingList = ref.watch(upcomingRecurringProvider);
-    if (upcomingList.isEmpty) return const SizedBox.shrink();
-
+    final negative = AppColors.negative(context);
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
-    final warning = AppColors.warning(context);
+    final itemDate = DateTime(
+      item.nextDueDate.year,
+      item.nextDueDate.month,
+      item.nextDueDate.day,
+    );
+    final daysDiff = itemDate.difference(todayStart).inDays;
+    final dueText = daysDiff <= 0
+        ? AppTranslations.tr('recurring_due_today', lang)
+        : (daysDiff == 1
+            ? AppTranslations.tr('recurring_due_tomorrow', lang)
+            : '${daysDiff}d');
 
     return AppSurfaceCard(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      color: warning.withValues(alpha: isDark ? 0.10 : 0.08),
-      borderColor: warning.withValues(alpha: isDark ? 0.25 : 0.22),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      radius: AppRadii.lg,
+      color: negative.withValues(alpha: isDark ? 0.10 : 0.06),
+      borderColor: negative.withValues(alpha: 0.22),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const RecurringManagementScreen()),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              Icon(Icons.schedule_rounded, size: 17, color: warning),
-              const SizedBox(width: 8),
+              Icon(Icons.schedule_rounded, size: 13, color: negative),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               Text(
-                AppTranslations.tr('recurring_banner_title', lang),
+                dueText,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: warning,
+                  color: negative,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          ...upcomingList.take(2).map((item) {
-            final itemDate = DateTime(
-              item.nextDueDate.year,
-              item.nextDueDate.month,
-              item.nextDueDate.day,
-            );
-            final daysDiff = itemDate.difference(todayStart).inDays;
-
-            final String dueText;
-            if (daysDiff <= 0) {
-              dueText = AppTranslations.tr('recurring_due_today', lang);
-            } else if (daysDiff == 1) {
-              dueText = AppTranslations.tr('recurring_due_tomorrow', lang);
-            } else {
-              dueText = lang == AppLanguage.romanUrdu
-                  ? '$daysDiff din mein'
-                  : 'in $daysDiff days';
-            }
-
-            return Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${item.name} · ${CurrencyFormatter.formatCents(item.amountCents)}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary(context),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    dueText,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: warning,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
+          const SizedBox(height: 3),
+          Text(
+            CurrencyFormatter.formatCents(item.amountCents),
+            textDirection: TextDirection.ltr,
+            style: AppTypography.cardValue(AppColors.textPrimary(context), size: 13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -921,43 +1214,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final primary = AppColors.primary(context);
 
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      radius: AppRadii.lg,
       showShadow: !isDark,
       onTap: () => ref.read(financialTipIndexProvider.notifier).state = (tipIndex + 1) % 6,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppIconBadge(
-            icon: Icons.lightbulb_outline_rounded,
-            color: primary,
-            size: 38,
-            iconSize: 19,
-            circle: true,
-          ),
-          const SizedBox(width: 12),
+          Icon(Icons.lightbulb_outline_rounded, size: 16, color: primary),
+          const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppTranslations.tr('dashboard_tip_title', lang),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    color: primary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppTranslations.tr(tipKey, lang),
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: AppColors.textSecondary(context),
-                  ),
-                ),
-              ],
+            child: Text(
+              AppTranslations.tr(tipKey, lang),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: AppColors.textSecondary(context),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

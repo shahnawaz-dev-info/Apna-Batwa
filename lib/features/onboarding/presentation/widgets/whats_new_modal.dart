@@ -55,8 +55,8 @@ class WhatsNewModal extends ConsumerWidget {
       (
         Icons.translate_rounded,
         primary,
-        '5 Languages + Noto Nastaliq Urdu',
-        'Switch seamlessly offline between English, اردو (NotoNastaliqUrdu RTL), Roman Urdu, العربية & پنجابی.',
+        'English & Roman Urdu',
+        'Switch seamlessly offline between clean English and conversational Roman Urdu with crisp PlusJakartaSans typography.',
       ),
     ];
 
