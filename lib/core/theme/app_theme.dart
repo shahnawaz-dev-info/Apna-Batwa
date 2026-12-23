@@ -9,7 +9,8 @@ class AppTheme {
   static ThemeData buildTheme(Brightness brightness, [BankThemeConfig? bank]) {
     final bankConfig = bank ?? AppColors.currentBank;
     final isDark = brightness == Brightness.dark;
-    final primary = isDark ? bankConfig.primaryColor : bankConfig.primaryLightColor;
+    final solidPrimary = bankConfig.primaryColor;
+    final primary = isDark ? bankConfig.primaryDarkTextColor : bankConfig.primaryLightColor;
     final secondary = isDark ? AppColors.successGreen : AppColors.successGreenLight;
     final error = isDark ? AppColors.expenseRed : AppColors.expenseRedLight;
     final bg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
@@ -165,7 +166,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
+          backgroundColor: solidPrimary,
           foregroundColor: Colors.white,
           disabledBackgroundColor: elevated,
           disabledForegroundColor: textMuted,
@@ -184,7 +185,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: primary,
+          backgroundColor: solidPrimary,
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size(0, 48),
@@ -232,7 +233,7 @@ class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: primary,
+        backgroundColor: solidPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         focusElevation: 0,

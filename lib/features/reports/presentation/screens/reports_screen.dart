@@ -15,15 +15,15 @@ import '../providers/reports_providers.dart' hide DateTimeRange;
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
-  static const List<Color> _chartColors = [
+  static List<Color> get _chartColors => [
     AppColors.primaryDark,
     AppColors.successGreen,
     AppColors.expenseRed,
-    AppColors.irisAccent,
     AppColors.warningAmber,
-    AppColors.infoCyan,
-    Color(0xFFEC4899),
-    Color(0xFFF97316),
+    const Color(0xFFA855F7),
+    const Color(0xFFEC4899),
+    const Color(0xFF06B6D4),
+    const Color(0xFFF97316),
   ];
 
   @override

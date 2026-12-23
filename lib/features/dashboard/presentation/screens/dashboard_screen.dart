@@ -285,13 +285,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         tooltip: tr('more_app_language'),
                         onTap: () => _showLanguageDialog(context, ref, lang, tr),
                       ),
-                      const SizedBox(width: 8),
-                      AppHeaderIconButton(
-                        icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                        tooltip: tr('dashboard_tooltip_theme'),
-                        iconColor: isDark ? AppColors.warningAmber : primary,
-                        onTap: () => ref.read(themeModeProvider.notifier).toggleTheme(context),
-                      ),
                     ],
                   ),
 
@@ -364,7 +357,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         child: AppQuickAction(
                           icon: Icons.add_rounded,
                           label: tr('dashboard_money_in'),
-                          color: primary,
+                          color: AppColors.solidPrimary(context),
                           filled: true,
                           onTap: () => AddIncomeModal.show(context),
                         ),

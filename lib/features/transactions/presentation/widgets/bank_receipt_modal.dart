@@ -61,7 +61,6 @@ Generated securely via Apna Batwa
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = AppColors.isDark(context);
     final activeBank = ref.watch(activeBankConfigProvider);
-    final primary = AppColors.primary(context);
     final positive = AppColors.positive(context);
     final negative = AppColors.negative(context);
     final amountColor = item.isIncome ? positive : negative;
